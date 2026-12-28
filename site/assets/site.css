@@ -190,3 +190,9 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 5vw, 3.1rem)/1.06 var(--sans); letter-sp
   .side, .copy, .pager, .menu-btn { display: none; }
   .layout { display: block; }
 }
+
+/* who made it */
+.hero .by { margin: -1.1rem 0 1.6rem; font: 500 0.95rem/1.4 var(--sans); color: var(--muted); }
+.side .by { margin: 1.4rem 0 0; font: 500 0.82rem/1.4 var(--sans); color: var(--muted); }
+.by a, .foot a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+.by a:hover, .foot a:hover { color: var(--ink); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cheat sheet | Robot world models</title>
-<meta name="description" content="Every symbol and term in the series, with the notebook where it is built.">
+<meta name="description" content="Every formula and term from the series on one page, with the notebook where it gets built. It&#x27;s here so you don&#x27;t have to scroll back through notebooks to find things.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' fill='%23f4f2ee'/%3E%3Ccircle cx='11' cy='20' r='6.5' fill='%23ec4647'/%3E%3Ccircle cx='21.5' cy='11' r='4.6' fill='%23292b33'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -15,12 +15,12 @@
 <nav class="side" aria-label="Lectures">
 <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#f4f2ee"/><circle cx="11" cy="20" r="6.5" fill="#ec4647"/><circle cx="21.5" cy="11" r="4.6" fill="#292b33"/></svg>Robot world models</a>
 <button class="menu-btn" type="button" aria-expanded="false">All lectures</button>
-<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>From pixels</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM from scratch</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>What does it know?</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Copying an expert</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model meets VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html" aria-current="page">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul></div>
+<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>From pixels</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM from scratch</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>What does it know?</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Copying an expert</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model meets VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html" aria-current="page">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
 </nav>
 <main class="main" id="content">
 <header><h1>Cheat sheet</h1></header>
-<div class="md wide"><p>Every symbol and term in the series, with the notebook where it is built.</p>
-<h2 id="the-formulas">The formulas</h2><table>
+<div class="md wide"><p>Every formula and term from the series on one page, with the notebook where it gets built. It's here so you don't have to scroll back through notebooks to find things.</p>
+<h2 id="the-formulas">the formulas</h2><table>
 <thead>
 <tr>
   <th>what</th>
@@ -95,7 +95,7 @@
   <td>07</td>
 </tr>
 <tr>
-  <td>behaviour cloning</td>
+  <td>behavior cloning</td>
   <td>$\min_\theta \mathbb E\lVert\pi_\theta(s)-a\rVert^2$</td>
   <td>09</td>
 </tr>
@@ -116,25 +116,25 @@
 </tr>
 </tbody>
 </table>
-<h2 id="the-words">The words</h2><p><strong>Action chunk.</strong> Several future actions predicted at once (09).
-<strong>AdaLN-zero.</strong> Letting a condition turn the knobs of a network layer, starting from &quot;no effect&quot; (06).
-<strong>Closed loop / open loop.</strong> Acting while looking / acting from a fixed plan (00, 01).
-<strong>Collapse.</strong> The encoder says the same thing about every picture, which makes prediction trivially perfect (04).
-<strong>CEM.</strong> Guess, keep the best guesses, guess again near them (02).
-<strong>Drift.</strong> Small policy errors lead to unfamiliar states, where errors are bigger (09).
+<h2 id="the-words">the words</h2><p><strong>Action chunk.</strong> A bunch of future actions predicted at once (09).
+<strong>AdaLN-zero.</strong> The action gets to turn the knobs of a network layer, and it starts out at &quot;no effect&quot; (06).
+<strong>Closed loop / open loop.</strong> Acting while you keep looking, versus playing out a fixed plan (00, 01).
+<strong>Collapse.</strong> The encoder says the same thing about every picture, so prediction becomes perfect and useless (04).
+<strong>CEM.</strong> Guess a lot, keep the best guesses, then guess again near those (02).
+<strong>Drift.</strong> Small policy errors put you in states the policy never saw, and the errors there are bigger (09).
 <strong>Encoder.</strong> Picture in, short list of numbers out (04, 06).
 <strong>Horizon.</strong> How far ahead a planner looks (02, 07).
-<strong>JEPA.</strong> Predict the description of the future and not its pixels (04).
-<strong>Latent.</strong> Another word for the description $z$.
+<strong>JEPA.</strong> Predict the description of the future instead of its pixels (04).
+<strong>Latent.</strong> The description $z$. Same thing, fancier word.
 <strong>LeWM.</strong> A JEPA world model trained from pixels with two loss terms (06).
-<strong>Model exploitation.</strong> The planner finds plans that only look good because the model is wrong (03, 08).
-<strong>MPC.</strong> Plan, play a bit, look, plan again (02).
+<strong>Model exploitation.</strong> The planner finds plans that only look good because the model is wrong about them (03, 08).
+<strong>MPC.</strong> Plan, play a little bit of the plan, look, then plan again (02).
 <strong>Policy.</strong> Anything that maps what you see to what you do (00).
-<strong>Probe.</strong> A simple reader that tests whether information is present in $z$ (04, 08).
-<strong>Proprioception.</strong> The robot's sense of its own joints. The &quot;body&quot; token (11).
-<strong>Rollout.</strong> Running a model forward on its own predictions (03).
+<strong>Probe.</strong> A small readout you train to check whether some information is in $z$ (04, 08).
+<strong>Proprioception.</strong> The robot's sense of its own joints, which is the &quot;body&quot; token in the VLA (11).
+<strong>Rollout.</strong> Running a model forward on its own predictions, over and over (03).
 <strong>SIGReg.</strong> One number for how far a batch is from a round Gaussian cloud (05).
-<strong>VLA.</strong> Vision-language-action model: picture and sentence in, actions out (11).
+<strong>VLA.</strong> Vision-language-action model, so picture and sentence in, actions out (11).
 <strong>World model.</strong> Predicts what happens if you act (00, 03, 06).</p>
 </div>
 

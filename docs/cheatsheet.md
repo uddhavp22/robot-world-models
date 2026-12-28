@@ -1,8 +1,8 @@
 # Cheat sheet
 
-Every symbol and term in the series, with the notebook where it is built.
+Every formula and term from the series on one page, with the notebook where it gets built. It's here so you don't have to scroll back through notebooks to find things.
 
-## The formulas
+## the formulas
 
 | what | formula | notebook |
 |---|---|---|
@@ -19,30 +19,30 @@ Every symbol and term in the series, with the notebook where it is built.
 | LeWM loss | $\lVert\hat z_{t+1}-z_{t+1}\rVert^2 + \lambda\,\text{SIGReg}(Z)$, $\lambda\approx0.09$ | 06 |
 | AdaLN block | $x \leftarrow x + g(a)\,\text{layer}(x(1+\gamma(a))+\beta(a))$ | 06 |
 | latent planning cost | $\lVert\hat z_H - \text{enc}(o_{\text{goal}})\rVert^2$ | 07 |
-| behaviour cloning | $\min_\theta \mathbb E\lVert\pi_\theta(s)-a\rVert^2$ | 09 |
+| behavior cloning | $\min_\theta \mathbb E\lVert\pi_\theta(s)-a\rVert^2$ | 09 |
 | temporal ensembling | $w_i = e^{-mi}$, $i=0$ is the oldest | 09 |
 | flow matching | $x_\tau=(1-\tau)\varepsilon+\tau a$, learn $v(x_\tau,\tau)\approx a-\varepsilon$ | 10 |
 | sampling a flow | $x \leftarrow x + \delta\,v(x,\tau)$, ten steps from noise | 10 |
 
-## The words
+## the words
 
-**Action chunk.** Several future actions predicted at once (09).
-**AdaLN-zero.** Letting a condition turn the knobs of a network layer, starting from "no effect" (06).
-**Closed loop / open loop.** Acting while looking / acting from a fixed plan (00, 01).
-**Collapse.** The encoder says the same thing about every picture, which makes prediction trivially perfect (04).
-**CEM.** Guess, keep the best guesses, guess again near them (02).
-**Drift.** Small policy errors lead to unfamiliar states, where errors are bigger (09).
+**Action chunk.** A bunch of future actions predicted at once (09).
+**AdaLN-zero.** The action gets to turn the knobs of a network layer, and it starts out at "no effect" (06).
+**Closed loop / open loop.** Acting while you keep looking, versus playing out a fixed plan (00, 01).
+**Collapse.** The encoder says the same thing about every picture, so prediction becomes perfect and useless (04).
+**CEM.** Guess a lot, keep the best guesses, then guess again near those (02).
+**Drift.** Small policy errors put you in states the policy never saw, and the errors there are bigger (09).
 **Encoder.** Picture in, short list of numbers out (04, 06).
 **Horizon.** How far ahead a planner looks (02, 07).
-**JEPA.** Predict the description of the future and not its pixels (04).
-**Latent.** Another word for the description $z$.
+**JEPA.** Predict the description of the future instead of its pixels (04).
+**Latent.** The description $z$. Same thing, fancier word.
 **LeWM.** A JEPA world model trained from pixels with two loss terms (06).
-**Model exploitation.** The planner finds plans that only look good because the model is wrong (03, 08).
-**MPC.** Plan, play a bit, look, plan again (02).
+**Model exploitation.** The planner finds plans that only look good because the model is wrong about them (03, 08).
+**MPC.** Plan, play a little bit of the plan, look, then plan again (02).
 **Policy.** Anything that maps what you see to what you do (00).
-**Probe.** A simple reader that tests whether information is present in $z$ (04, 08).
-**Proprioception.** The robot's sense of its own joints. The "body" token (11).
-**Rollout.** Running a model forward on its own predictions (03).
+**Probe.** A small readout you train to check whether some information is in $z$ (04, 08).
+**Proprioception.** The robot's sense of its own joints, which is the "body" token in the VLA (11).
+**Rollout.** Running a model forward on its own predictions, over and over (03).
 **SIGReg.** One number for how far a batch is from a round Gaussian cloud (05).
-**VLA.** Vision-language-action model: picture and sentence in, actions out (11).
+**VLA.** Vision-language-action model, so picture and sentence in, actions out (11).
 **World model.** Predicts what happens if you act (00, 03, 06).

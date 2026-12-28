@@ -17,28 +17,29 @@ from pygments.lexers import PythonLexer
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
 COURSE = "Robot world models"
-REPO_URL = "https://github.com/uddhavp22/robot-world-models"          # once it is on GitHub, put the address here, e.g. "https://github.com/you/robot-world-models"
+REPO_URL = "https://github.com/uddhavp22/robot-world-models"
+AUTHOR, AUTHOR_URL = "Uddhav Panchavati", "https://uddhavp22.github.io/"
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
 
-# part name, disc colour, lectures (file stem, what you can do afterwards, minutes to run)
+# part name, disc colour, lectures (file stem, what it covers, minutes to run)
 PARTS = [
     ("Control", "", [
-        ("00_the_loop", "say what a policy and a world model are, and push a block by hand", 1),
-        ("01_feedback_control", "make a cart stop where you want, and compute the gains", 1),
-        ("02_planning", "swing up a pendulum by searching through imagined futures", 1)]),
+        ("00_the_loop", "what a policy and a world model are, plus pushing a block by hand", 1),
+        ("01_feedback_control", "getting a cart to stop where you want, and where the gains come from", 1),
+        ("02_planning", "swinging up a pendulum by searching through imagined futures", 1)]),
     ("World models", "red", [
-        ("03_learned_dynamics", "do the same when nobody gives you the physics", 1),
-        ("04_from_pixels", "explain why predicting pictures is a bad idea, and what collapse is", 2),
-        ("05_sigreg", "build LeWM's one unusual ingredient", 1)]),
+        ("03_learned_dynamics", "doing the same thing when nobody gives you the physics", 1),
+        ("04_from_pixels", "why predicting pixels is a bad idea, and what collapse is", 2),
+        ("05_sigreg", "the one weird ingredient in LeWM", 1)]),
     ("LeWM", "green", [
-        ("06_lewm_from_scratch", "build and train the model, and watch it dream", 1),
-        ("07_planning_with_lewm", "reach a goal given only as a photo", 4),
-        ("08_what_does_it_know", "test whether to trust it", 2)]),
+        ("06_lewm_from_scratch", "building and training the model, then watching it dream", 1),
+        ("07_planning_with_lewm", "reaching a goal that's only given as a photo", 4),
+        ("08_what_does_it_know", "checking how much you should trust it", 2)]),
     ("VLAs", "blue", [
-        ("09_imitation", "copy an expert, and see why robots predict action chunks", 3),
-        ("10_flow_matching", "draw one of several right answers", 1),
-        ("11_tiny_vla", "type a sentence and have it obeyed", 1),
-        ("12_world_model_vs_vla", "compare both, and combine them", 6)]),
+        ("09_imitation", "copying an expert, and why robots predict chunks of actions", 3),
+        ("10_flow_matching", "how to pick one answer when several are right", 1),
+        ("11_tiny_vla", "typing a sentence and having the robot do it", 1),
+        ("12_world_model_vs_vla", "both on the same table, compared and then combined", 6)]),
 ]
 DOCS = [("cheatsheet", "Cheat sheet"), ("real_models", "The real models")]
 
@@ -132,7 +133,7 @@ def sidebar(current, sections=()):
     for stem, title in DOCS:
         here = ' aria-current="page"' if stem == current else ""
         rows.append(f'<li><a href="{stem}.html"{here}>{title}</a></li>')
-    rows.append("</ul>")
+    rows.append(f'</ul><p class="by">by <a href="{AUTHOR_URL}">{AUTHOR}</a></p>')
     return f"""<nav class="side" aria-label="Lectures">
 <a class="brand" href="index.html">{LOGO}{COURSE}</a>
 <button class="menu-btn" type="button" aria-expanded="false">All lectures</button>
@@ -179,7 +180,7 @@ def lecture(k, stem, part, disc, minutes):
             body.append(f'<div class="cell">{code(src)}{outputs(cell, stem, counter)}</div>')
     shutil.copy(ROOT / "notebooks" / f"{stem}.ipynb", OUT / "notebooks" / f"{stem}.ipynb")
     first = "".join(nb["cells"][0]["source"]).split("\n", 2)[2]
-    description = re.sub(r"[*$`\\]", "", first.split("\n")[0]).replace("The problem. ", "")[:200]
+    description = re.sub(r"[*$`\\]", "", first.split("\n")[0])[:200]
     source = f' or <a href="{REPO_URL}">get the whole course</a>' if REPO_URL else ""
     header = (f'<p class="where"><span class="disc {disc}"></span>{part}, lecture {stem[:2]}</p><h1>{TITLES[stem]}</h1>'
               f'<p class="meta">Runs in about {minutes} minute{"s" if minutes > 1 else ""}. To do the exercises, '
@@ -213,11 +214,11 @@ def front():
     line = lambda stems: ", ".join(f'<a href="{s}.html">{s[:2]}</a>' for s in stems)
     lewm = line(["00_the_loop", "02_planning", "04_from_pixels", "06_lewm_from_scratch", "07_planning_with_lewm"])
     vla = line(["00_the_loop", "09_imitation", "10_flow_matching", "11_tiny_vla"])
-    get = (f'<p>Reading is enough to follow along. To write the code yourself, <a href="{REPO_URL}">get the course folder</a> '
-           f'and run this inside it:</p>' if REPO_URL else
-           '<p>Reading is enough to follow along. To write the code yourself, run this inside the course folder:</p>')
+    get = (f'<p>You can follow everything by reading, but I think it sticks way better when you run it. '
+           f'<a href="{REPO_URL}">Get the course folder</a> and run this inside it:</p>' if REPO_URL else
+           '<p>You can follow everything by reading, but I think it sticks way better when you run it. Run this inside the course folder:</p>')
     (OUT / "index.html").write_text(f"""{head(f"{COURSE}: from a sliding cart to LeWM and VLAs",
-        "Thirteen lectures you can run on a laptop: robot control, world models, LeWM and vision-language-action models, with code, maths and exercises.", front=True)}<body>
+        "Thirteen notebooks I made to learn robot control, world models, LeWM and vision-language-action models by building all of it at toy size. Everything runs on a laptop.", front=True)}<body>
 <a class="skip" href="#path">Skip to the lectures</a>
 <header class="top">
 <a class="brand" href="index.html">{LOGO}{COURSE}</a>
@@ -227,13 +228,14 @@ def front():
 
 <div class="hero">
 <div>
-<h1>How a robot decides what to do</h1>
-<p class="lede">Thirteen lectures you can run on a laptop. They start with a cart on a rail and end with two small robots on one table: LeWM, a world model that plans by imagining, and a vision-language-action model that does what you type.</p>
+<h1>how a robot decides what to do</h1>
+<p class="lede">I didn't know much about robotics, control or world models, so I made these thirteen notebooks to learn it by building everything at toy size. It starts with a cart on a rail and ends with two small models sharing one table. One is LeWM, a world model that plans by imagining, and the other is a tiny vision-language-action model that does what you type. All of it runs on a laptop.</p>
+<p class="by">by <a href="{AUTHOR_URL}">{AUTHOR}</a></p>
 <p class="cta"><a class="btn" href="00_the_loop.html">Start with lecture 00</a><a href="#path">See all thirteen</a></p>
 </div>
 <div class="rig">
 <canvas id="table" tabindex="0" role="img" aria-label="A table seen from above with a dark gripper and a red, a green and a blue block. Move the pointer or use the arrow keys to drive the gripper and push the blocks."></canvas>
-<p class="hint"><b>Move your pointer over the table.</b> This is the table every lecture uses, and right now you are its policy.</p>
+<p class="hint"><b>Move your pointer over the table.</b> This is the table every lecture uses, and right now you're the policy.</p>
 <dl class="readout">
 <dt>The robot sees</dt><dd id="sees"><span></span><span class="red"></span><span class="green"></span><span class="blue"></span></dd>
 <dt>The robot does</dt><dd id="does"><span class="act"></span></dd>
@@ -243,40 +245,40 @@ def front():
 </div>
 
 <section id="path">
-<h2>The path</h2>
+<h2>the lectures</h2>
 {''.join(parts)}
-<p class="shortcuts">In a hurry? {lewm} is the LeWM line. {vla} is the VLA line.</p>
+<p class="shortcuts">Short on time? {lewm} gets you to LeWM, and {vla} gets you to the VLA.</p>
 </section>
 
 <section>
-<h2>Do the exercises</h2>
+<h2>running it yourself</h2>
 <div class="two">
 <div>
 {get}
 <pre class="cmd">uv run jupyter lab notebooks</pre>
-<p>Every lecture ends with short code to write. It checks itself, and the answers are folded away underneath. Each lecture page links its notebook.</p>
+<p>Every lecture ends with a bit of code for you to write. It checks itself, and the answers are folded away underneath in case you get stuck. Each lecture page also links its notebook.</p>
 </div>
 <div>
-<p>Four live demos open in a window, with <code>uv run python play.py</code> and one of these words:</p>
+<p>There are also four live demos that open in a window. Run <code>uv run python play.py</code> with one of these words:</p>
 <ul class="demos">
 <li><code>drive</code><span>The gripper follows your mouse, and you can record your own demonstrations.</span></li>
-<li><code>dream</code><span>Reality on the left, LeWM's imagination on the right.</span></li>
-<li><code>goal</code><span>Drag the blocks to where you want them, and LeWM plans its way there.</span></li>
-<li><code>talk</code><span>Type "push the green block left" and watch.</span></li>
+<li><code>dream</code><span>Reality on the left and what LeWM imagines on the right.</span></li>
+<li><code>goal</code><span>Drag the blocks to where you want them and LeWM plans its way there.</span></li>
+<li><code>talk</code><span>Type "push the green block left" and see if it listens.</span></li>
 </ul>
 </div>
 </div>
 </section>
 
 <section>
-<h2>How faithful is this?</h2>
-<p>LeWM here has the paper's design: the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. It is about a tenth of the size, and the table is far simpler than the paper's tasks.</p>
-<p>The VLA has the layout of &pi;<sub>0</sub> and SmolVLA but no pretrained language or vision model inside, so it knows 18 words and nothing about the world. Numbers in the lectures are measured on this toy table and say nothing about how the real systems compare.</p>
-<p>The papers: <a href="https://arxiv.org/abs/2603.19312">LeWM</a>, <a href="https://arxiv.org/abs/2410.24164">&pi;<sub>0</sub></a>, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a>, <a href="https://arxiv.org/abs/2304.13705">ACT</a>, and <a href="https://arxiv.org/abs/2609.05461">a critique of latent planning</a>. <a href="real_models.html">The real models</a> says how to run them.</p>
+<h2>how close is this to the real thing?</h2>
+<p>The LeWM here follows the paper's design, so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. It's about a tenth of the size though, and the table is way simpler than the tasks in the paper.</p>
+<p>The VLA is laid out like &pi;<sub>0</sub> and SmolVLA, but there's no pretrained language or vision model inside it, so it knows 18 words and nothing about the world. All the numbers in the lectures are measured on this toy table, so they don't tell you anything about how the real systems compare.</p>
+<p>The papers: <a href="https://arxiv.org/abs/2603.19312">LeWM</a>, <a href="https://arxiv.org/abs/2410.24164">&pi;<sub>0</sub></a>, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a>, <a href="https://arxiv.org/abs/2304.13705">ACT</a>, and <a href="https://arxiv.org/abs/2609.05461">a critique of latent planning</a>. The <a href="real_models.html">real models</a> page has the commands for running the full-size versions.</p>
 </section>
 
 </main>
-<footer class="foot">Built from the course notebooks with <code>build_site.py</code>.</footer>
+<footer class="foot">Made by <a href="{AUTHOR_URL}">{AUTHOR}</a>. The pages are built from the course notebooks with <code>build_site.py</code>.</footer>
 <script defer src="assets/table.js"></script>
 </body>
 </html>
