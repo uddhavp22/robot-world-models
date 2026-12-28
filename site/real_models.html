@@ -19,18 +19,18 @@
 </nav>
 <main class="main" id="content">
 <header><h1>Running the real models</h1></header>
-<div class="md wide"><p>Everything in the notebooks is the real idea at toy size, and this page is for when you want the real size. The commands are copied from the official pages as they were on 14 December 2026. I have <strong>not</strong> run them myself yet, so if something breaks, check the linked page first because it's probably more up to date than this.</p>
+<div class="md wide"><p>Everything in the notebooks is the real idea at toy size, and this page is for when you want the real size. The commands are copied from the official pages as they were on 14 December 2026. I have <strong>not</strong> run these commands myself yet, so if one of them breaks you should check the linked page first because it's probably more up to date than this page.</p>
 <p>Give each project its own folder and its own Python environment. Don't install them into this one.</p>
-<h2 id="step-1-lerobot-the-easiest-way-in">step 1: LeRobot, the easiest way in</h2><p><a href="https://huggingface.co/docs/lerobot/installation">LeRobot</a> is Hugging Face's robotics library. It has the policies from notebooks 09 to 11 (ACT, diffusion, SmolVLA, pi0) and it comes with simulators, so you don't need an actual robot. It needs Python 3.12 or newer, and Apple GPU support needs macOS 15 or newer.</p>
+<h2 id="step-1-lerobot-the-easiest-way-in">step 1: LeRobot, the easiest way in</h2><p><a href="https://huggingface.co/docs/lerobot/installation">LeRobot</a> is Hugging Face's robotics library. LeRobot has the policies from notebooks 09 to 11 which are ACT, diffusion, SmolVLA and pi0, and it comes with simulators so you don't need an actual robot. LeRobot needs Python 3.12 or newer, and Apple GPU support needs macOS 15 or newer.</p>
 <div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>lerobot
 </pre></div>
 <div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'lerobot[training]'</span>
 </pre></div>
-<p><strong>I think the best first project</strong> is training ACT, which is the model that made action chunks popular. It has about 80 million parameters and it's in the base install. Pick any dataset from the Hub and put its name in <code>--dataset.repo_id</code>.</p>
+<p><strong>I think the best first project</strong> is training ACT, which is the model that made action chunks popular. ACT has about 80 million parameters and it comes with the base install. Pick any dataset from the Hub and put its name in <code>--dataset.repo_id</code>.</p>
 <div class="highlight"><pre><span></span>lerobot-train<span class="w"> </span>--dataset.repo_id<span class="o">=</span>YOUR_DATASET<span class="w"> </span>--policy.type<span class="o">=</span>act<span class="w"> </span>--output_dir<span class="o">=</span>outputs/train/act_test<span class="w"> </span>--job_name<span class="o">=</span>act_test<span class="w"> </span>--policy.device<span class="o">=</span>mps
 </pre></div>
-<p>The docs quote about an hour for 100,000 steps on an NVIDIA A100. A laptop is going to be many times slower than that, so start with a few thousand steps. The <a href="https://huggingface.co/docs/lerobot/main/en/il_sim">simulation page</a> says <code>mps</code> can be used on Apple silicon, but it doesn't promise that everything is supported.</p>
-<h2 id="step-2-smolvla-a-real-vla-you-can-fine-tune">step 2: SmolVLA, a real VLA you can fine-tune</h2><p><a href="https://huggingface.co/docs/lerobot/en/smolvla">SmolVLA</a> has 450 million parameters and the same layout as the TinyVLA from notebook 11. Fine-tuning takes roughly 4 hours for 20,000 steps on one A100, and for people without a GPU the same page links a Colab notebook. Their advice is to start with about 50 demonstrations, since 25 weren't enough in their test.</p>
+<p>The docs quote about an hour for 100,000 steps on an NVIDIA A100. A laptop is going to be many times slower than an A100 so it's better to start with a few thousand steps. The <a href="https://huggingface.co/docs/lerobot/main/en/il_sim">simulation page</a> says <code>mps</code> can be used on Apple silicon but the page doesn't promise that everything is supported.</p>
+<h2 id="step-2-smolvla-a-real-vla-you-can-fine-tune">step 2: SmolVLA, a real VLA you can fine-tune</h2><p><a href="https://huggingface.co/docs/lerobot/en/smolvla">SmolVLA</a> has 450 million parameters and the same layout as the TinyVLA from notebook 11. Fine-tuning takes roughly 4 hours for 20,000 steps on one A100, and for people without a GPU the same page links a Colab notebook. The authors' advice is to start with about 50 demonstrations because 25 weren't enough in their test.</p>
 <div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'lerobot[smolvla]'</span>
 </pre></div>
 <div class="highlight"><pre><span></span>lerobot-train<span class="w"> </span><span class="se">\</span>
@@ -46,7 +46,7 @@
 </pre></div>
 <p><code>--rename_map</code> matches the dataset's camera names to the ones the model expects. Leaving it out is the usual reason for a &quot;feature mismatch&quot; error.</p>
 <h2 id="step-3-the-official-lewm">step 3: the official LeWM</h2><p>Code: <a href="https://github.com/lucas-maes/le-wm">lucas-maes/le-wm</a>. Paper: <a href="https://arxiv.org/abs/2603.19312">arXiv 2603.19312</a>. Project page: <a href="https://le-wm.github.io">le-wm.github.io</a>.</p>
-<p>The README only talks about training on a GPU and never mentions Macs, so I'd plan on renting an NVIDIA GPU for this one. The paper says training takes a few hours on one.</p>
+<p>The README only talks about training on a GPU and never mentions Macs, so I'd plan on renting an NVIDIA GPU for the official LeWM. The paper says training takes a few hours on a single GPU.</p>
 <div class="highlight"><pre><span></span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="o">=</span><span class="m">3</span>.10
 </pre></div>
 <div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
@@ -58,7 +58,7 @@
 </pre></div>
 <div class="highlight"><pre><span></span>python<span class="w"> </span>eval.py<span class="w"> </span>--config-name<span class="o">=</span>pusht.yaml<span class="w"> </span><span class="nv">policy</span><span class="o">=</span>pusht/lewm
 </pre></div>
-<p>Trained weights are on Hugging Face as <code>quentinll/lewm-pusht</code>, <code>lewm-cube</code>, <code>lewm-tworooms</code> and <code>lewm-reacher</code>. They have to be converted first with the script in the README.</p>
+<p>Trained weights are on Hugging Face as <code>quentinll/lewm-pusht</code>, <code>lewm-cube</code>, <code>lewm-tworooms</code> and <code>lewm-reacher</code>. The weights have to be converted first with the script in the README.</p>
 <p><strong>Things in <code>jepa.py</code> and <code>module.py</code> that you'll recognize from the notebooks:</strong></p>
 <table>
 <thead>
@@ -88,11 +88,11 @@
 </table>
 <p>One thing to know before you compare the paper with its code is that they differ in small ways. For example, the paper's appendix describes speeds from 0.2 to 4, and the code uses 0 to 3.</p>
 <h2 id="what-to-read-in-this-order">what to read, in this order</h2><ol>
-<li><strong>ACT</strong>, <a href="https://arxiv.org/abs/2304.13705">2304.13705</a>. It's short and concrete, and after notebook 09 you already know all of it.</li>
+<li><strong>ACT</strong>, <a href="https://arxiv.org/abs/2304.13705">2304.13705</a>. The ACT paper is short and concrete, and after notebook 09 you already know everything in it.</li>
 <li><strong>LeWM</strong>, <a href="https://arxiv.org/abs/2603.19312">2603.19312</a>. After notebooks 04 to 08.</li>
 <li><strong>pi0</strong>, <a href="https://arxiv.org/abs/2410.24164">2410.24164</a>, then <strong>SmolVLA</strong>, <a href="https://arxiv.org/abs/2506.01844">2506.01844</a>. After 10 and 11.</li>
 <li><strong>OpenVLA</strong>, <a href="https://arxiv.org/abs/2406.09246">2406.09246</a>, for the other way to output actions.</li>
-<li><strong>Do Latent World Models Really Select the Right Actions?</strong>, <a href="https://arxiv.org/abs/2609.05461">2609.05461</a>. This is the skeptical take, and it makes the most sense after notebook 08.</li>
+<li><strong>Do Latent World Models Really Select the Right Actions?</strong>, <a href="https://arxiv.org/abs/2609.05461">2609.05461</a>. This paper is the skeptical take on planning in latent space, and it makes the most sense after notebook 08.</li>
 </ol>
 </div>
 

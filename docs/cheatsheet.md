@@ -1,6 +1,6 @@
 # Cheat sheet
 
-Every formula and term from the series on one page, with the notebook where it gets built. It's here so you don't have to scroll back through notebooks to find things.
+Every formula and term from the series on one page, with the notebook where it gets built. The point of this page is that you don't have to scroll back through the notebooks in order to find something.
 
 ## the formulas
 
@@ -29,13 +29,13 @@ Every formula and term from the series on one page, with the notebook where it g
 **Action chunk.** A bunch of future actions predicted at once (09).
 **AdaLN-zero.** The action gets to turn the knobs of a network layer, and it starts out at "no effect" (06).
 **Closed loop / open loop.** Acting while you keep looking, versus playing out a fixed plan (00, 01).
-**Collapse.** The encoder says the same thing about every picture, so prediction becomes perfect and useless (04).
+**Collapse.** The encoder says the same thing about every picture, which makes the prediction perfect but useless (04).
 **CEM.** Guess a lot, keep the best guesses, then guess again near those (02).
 **Drift.** Small policy errors put you in states the policy never saw, and the errors there are bigger (09).
 **Encoder.** Picture in, short list of numbers out (04, 06).
 **Horizon.** How far ahead a planner looks (02, 07).
 **JEPA.** Predict the description of the future instead of its pixels (04).
-**Latent.** The description $z$. Same thing, fancier word.
+**Latent.** Another name for the description $z$.
 **LeWM.** A JEPA world model trained from pixels with two loss terms (06).
 **Model exploitation.** The planner finds plans that only look good because the model is wrong about them (03, 08).
 **MPC.** Plan, play a little bit of the plan, look, then plan again (02).
@@ -44,5 +44,5 @@ Every formula and term from the series on one page, with the notebook where it g
 **Proprioception.** The robot's sense of its own joints, which is the "body" token in the VLA (11).
 **Rollout.** Running a model forward on its own predictions, over and over (03).
 **SIGReg.** One number for how far a batch is from a round Gaussian cloud (05).
-**VLA.** Vision-language-action model, so picture and sentence in, actions out (11).
+**VLA.** Vision-language-action model, where a picture and a sentence go in and actions come out (11).
 **World model.** Predicts what happens if you act (00, 03, 06).

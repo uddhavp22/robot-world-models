@@ -1,8 +1,8 @@
 # Robot world models, from a sliding cart to LeWM and VLAs
 
-I didn't know much about robotics, control or world models, so I made these thirteen notebooks to learn it by building everything at toy size. It starts with a cart on a rail and ends with two small models sharing one simulated table. One is **LeWM**, a world model that plans by imagining, and the other is a tiny **vision-language-action model** that does what you type.
+I didn't know much about robotics, control or world models, so I made these thirteen notebooks in order to learn it by building everything at toy size. The series starts with a cart on a rail and ends with two small models that share one simulated table, where the first is **LeWM** which is a world model that plans by imagining, and the second is a small **vision-language-action model** that does what you type.
 
-Everything runs on a laptop (I used an M3 Pro MacBook), so you don't need a robot or a cloud GPU. You can also read it as a website at [uddhavp22.github.io/robot-world-models](https://uddhavp22.github.io/robot-world-models/).
+Everything runs on a laptop so you don't need a robot or a cloud GPU, and the run times below are from an M3 Pro MacBook. The lectures can also be read as a website at [uddhavp22.github.io/robot-world-models](https://uddhavp22.github.io/robot-world-models/).
 
 ## start
 
@@ -10,7 +10,7 @@ Everything runs on a laptop (I used an M3 Pro MacBook), so you don't need a robo
 uv run jupyter lab notebooks
 ```
 
-Run that inside this folder. `uv` sets up the environment the first time, so there's nothing else to install. Then open `00_the_loop.ipynb` and go in order. Every notebook is saved with its outputs, so reading without running anything also works.
+Run that inside this folder. `uv` sets up the environment the first time so there's nothing else to install. Then open `00_the_loop.ipynb` and go in order. Every notebook is saved with its outputs, which means reading without running anything also works.
 
 In VS Code, open the folder and choose `.venv` as the kernel.
 
@@ -25,18 +25,18 @@ In VS Code, open the folder and choose `.venv` as the kernel.
 | **World models** | | |
 | [03 Learned dynamics](notebooks/03_learned_dynamics.ipynb) | doing the same thing when nobody gives you the physics | 1 |
 | [04 From pixels](notebooks/04_from_pixels.ipynb) | why predicting pixels is a bad idea, and what collapse is | 2 |
-| [05 SIGReg](notebooks/05_sigreg.ipynb) | the one weird ingredient in LeWM | 1 |
+| [05 SIGReg](notebooks/05_sigreg.ipynb) | the one part of LeWM that isn't a standard building block | 1 |
 | **LeWM** | | |
 | [06 LeWM from scratch](notebooks/06_lewm_from_scratch.ipynb) | building and training the model, then watching it dream | 1 |
 | [07 Planning with LeWM](notebooks/07_planning_with_lewm.ipynb) | reaching a goal that's only given as a photo | 4 |
 | [08 What does it know?](notebooks/08_what_does_it_know.ipynb) | checking how much you should trust it | 2 |
 | **VLAs** | | |
 | [09 Imitation](notebooks/09_imitation.ipynb) | copying an expert, and why robots predict chunks of actions | 3 |
-| [10 Flow matching](notebooks/10_flow_matching.ipynb) | how to pick one answer when several are right | 1 |
+| [10 Flow matching](notebooks/10_flow_matching.ipynb) | how to output one answer when several are right | 1 |
 | [11 A tiny VLA](notebooks/11_tiny_vla.ipynb) | typing a sentence and having the robot do it | 1 |
 | [12 World model meets VLA](notebooks/12_world_model_vs_vla.ipynb) | both on the same table, compared and then combined | 6 |
 
-Each notebook takes about an hour to read properly. They all end with a **your turn** section, which is a bit of code for you to write that checks itself, with the answers folded away underneath.
+Each notebook takes about an hour to read properly. Every notebook ends with a **your turn** section where you write some code that checks itself, and the answers are folded away underneath.
 
 Short on time? 00, 02, 04, 06, 07 gets you to LeWM, and 00, 09, 10, 11 gets you to the VLA.
 
@@ -61,7 +61,7 @@ uv run python play.py talk
 ```
 
 - **drive**: the gripper follows your mouse. **S** records your own demonstrations to `my_demos.pt`.
-- **dream**: reality on the left and what LeWM imagines on the right. It only ever saw the first frame, so try to make it lose track.
+- **dream**: reality on the left and what LeWM imagines on the right. LeWM only ever saw the first frame, so try to make it lose track.
 - **goal**: drag the outlines, press Enter, and LeWM plans its way there.
 - **talk**: type "push the green block left".
 
@@ -117,6 +117,6 @@ docs/real_models.md    how to run SmolVLA, LeRobot and the official LeWM
 
 ## how close is this to the real thing?
 
-The LeWM here follows the paper's design, so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. It's about a tenth of the size though, and the table is way simpler than the tasks in the paper. The VLA is laid out like pi0 and SmolVLA, but there's **no pretrained language or vision model** inside it, so it knows 18 words and nothing about the world. All the numbers in the notebooks are measured on this toy table, so they don't tell you anything about how the real systems compare.
+The LeWM here follows the paper's design so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. The differences are that it's about a tenth of the size and the table is a lot simpler than the tasks in the paper. The VLA is laid out like pi0 and SmolVLA but there is **no pretrained language or vision model** inside it, which means it knows 18 words and nothing about the world. All of the numbers in the notebooks are measured on this toy table so they don't tell you anything about how the real systems compare.
 
 Sources: [LeWM](https://arxiv.org/abs/2603.19312), [pi0](https://arxiv.org/abs/2410.24164), [SmolVLA](https://arxiv.org/abs/2506.01844), [OpenVLA](https://arxiv.org/abs/2406.09246), [ACT](https://arxiv.org/abs/2304.13705), [a critique of latent planning](https://arxiv.org/abs/2609.05461).

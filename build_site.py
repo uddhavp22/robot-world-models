@@ -30,14 +30,14 @@ PARTS = [
     ("World models", "red", [
         ("03_learned_dynamics", "doing the same thing when nobody gives you the physics", 1),
         ("04_from_pixels", "why predicting pixels is a bad idea, and what collapse is", 2),
-        ("05_sigreg", "the one weird ingredient in LeWM", 1)]),
+        ("05_sigreg", "the one part of LeWM that isn't a standard building block", 1)]),
     ("LeWM", "green", [
         ("06_lewm_from_scratch", "building and training the model, then watching it dream", 1),
         ("07_planning_with_lewm", "reaching a goal that's only given as a photo", 4),
         ("08_what_does_it_know", "checking how much you should trust it", 2)]),
     ("VLAs", "blue", [
         ("09_imitation", "copying an expert, and why robots predict chunks of actions", 3),
-        ("10_flow_matching", "how to pick one answer when several are right", 1),
+        ("10_flow_matching", "how to output one answer when several are right", 1),
         ("11_tiny_vla", "typing a sentence and having the robot do it", 1),
         ("12_world_model_vs_vla", "both on the same table, compared and then combined", 6)]),
 ]
@@ -214,9 +214,9 @@ def front():
     line = lambda stems: ", ".join(f'<a href="{s}.html">{s[:2]}</a>' for s in stems)
     lewm = line(["00_the_loop", "02_planning", "04_from_pixels", "06_lewm_from_scratch", "07_planning_with_lewm"])
     vla = line(["00_the_loop", "09_imitation", "10_flow_matching", "11_tiny_vla"])
-    get = (f'<p>You can follow everything by reading, but I think it sticks way better when you run it. '
+    get = (f'<p>You can follow everything by reading but the ideas stick better when you run the code yourself. '
            f'<a href="{REPO_URL}">Get the course folder</a> and run this inside it:</p>' if REPO_URL else
-           '<p>You can follow everything by reading, but I think it sticks way better when you run it. Run this inside the course folder:</p>')
+           '<p>You can follow everything by reading but the ideas stick better when you run the code yourself. Run this inside the course folder:</p>')
     (OUT / "index.html").write_text(f"""{head(f"{COURSE}: from a sliding cart to LeWM and VLAs",
         "Thirteen notebooks I made to learn robot control, world models, LeWM and vision-language-action models by building all of it at toy size. Everything runs on a laptop.", front=True)}<body>
 <a class="skip" href="#path">Skip to the lectures</a>
@@ -229,7 +229,7 @@ def front():
 <div class="hero">
 <div>
 <h1>how a robot decides what to do</h1>
-<p class="lede">I didn't know much about robotics, control or world models, so I made these thirteen notebooks to learn it by building everything at toy size. It starts with a cart on a rail and ends with two small models sharing one table. One is LeWM, a world model that plans by imagining, and the other is a tiny vision-language-action model that does what you type. All of it runs on a laptop.</p>
+<p class="lede">I didn't know much about robotics, control or world models, so I made these thirteen notebooks in order to learn it by building everything at toy size. The series starts with a cart on a rail and ends with two small models that share one table, where the first is LeWM which is a world model that plans by imagining, and the second is a small vision-language-action model that does what you type. All of it runs on a laptop.</p>
 <p class="by">by <a href="{AUTHOR_URL}">{AUTHOR}</a></p>
 <p class="cta"><a class="btn" href="00_the_loop.html">Start with lecture 00</a><a href="#path">See all thirteen</a></p>
 </div>
@@ -256,7 +256,7 @@ def front():
 <div>
 {get}
 <pre class="cmd">uv run jupyter lab notebooks</pre>
-<p>Every lecture ends with a bit of code for you to write. It checks itself, and the answers are folded away underneath in case you get stuck. Each lecture page also links its notebook.</p>
+<p>Every lecture ends with some code for you to write which checks itself, and the answers are folded away underneath in case you get stuck. Each lecture page also links its notebook.</p>
 </div>
 <div>
 <p>There are also four live demos that open in a window. Run <code>uv run python play.py</code> with one of these words:</p>
@@ -272,8 +272,8 @@ def front():
 
 <section>
 <h2>how close is this to the real thing?</h2>
-<p>The LeWM here follows the paper's design, so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. It's about a tenth of the size though, and the table is way simpler than the tasks in the paper.</p>
-<p>The VLA is laid out like &pi;<sub>0</sub> and SmolVLA, but there's no pretrained language or vision model inside it, so it knows 18 words and nothing about the world. All the numbers in the lectures are measured on this toy table, so they don't tell you anything about how the real systems compare.</p>
+<p>The LeWM here follows the paper's design so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. The differences are that it's about a tenth of the size and the table is a lot simpler than the tasks in the paper.</p>
+<p>The VLA is laid out like &pi;<sub>0</sub> and SmolVLA but there is no pretrained language or vision model inside it, which means it knows 18 words and nothing about the world. All of the numbers in the lectures are measured on this toy table so they don't tell you anything about how the real systems compare.</p>
 <p>The papers: <a href="https://arxiv.org/abs/2603.19312">LeWM</a>, <a href="https://arxiv.org/abs/2410.24164">&pi;<sub>0</sub></a>, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a>, <a href="https://arxiv.org/abs/2304.13705">ACT</a>, and <a href="https://arxiv.org/abs/2609.05461">a critique of latent planning</a>. The <a href="real_models.html">real models</a> page has the commands for running the full-size versions.</p>
 </section>
 
