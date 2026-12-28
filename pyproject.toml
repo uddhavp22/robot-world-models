@@ -1,0 +1,21 @@
+[project]
+name = "robot-world-models"
+version = "0.1.0"
+description = "Hands-on tutorials: control, world models, LeWM and VLAs on one tiny tabletop"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "torch>=2.6",
+  "numpy",
+  "matplotlib",
+  "jupyterlab",
+  "ipywidgets",
+  "pygame",
+  "imageio",
+  "pillow",
+]
+
+[dependency-groups]
+dev = ["jupytext", "nbclient", "nbconvert", "pytest"]
+
+[tool.uv]
+package = false

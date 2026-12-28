@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot world models: from a sliding cart to LeWM and VLAs</title>
+<meta name="description" content="Thirteen lectures you can run on a laptop: robot control, world models, LeWM and vision-language-action models, with code, maths and exercises.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' fill='%23f4f2ee'/%3E%3Ccircle cx='11' cy='20' r='6.5' fill='%23ec4647'/%3E%3Ccircle cx='21.5' cy='11' r='4.6' fill='%23292b33'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#path">Skip to the lectures</a>
+<header class="top">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#f4f2ee"/><circle cx="11" cy="20" r="6.5" fill="#ec4647"/><circle cx="21.5" cy="11" r="4.6" fill="#292b33"/></svg>Robot world models</a>
+<nav aria-label="Site"><a href="#path">Lectures</a><a href="cheatsheet.html">Cheat sheet</a><a href="real_models.html">The real models</a></nav>
+</header>
+<main class="front">
+
+<div class="hero">
+<div>
+<h1>How a robot decides what to do</h1>
+<p class="lede">Thirteen lectures you can run on a laptop. They start with a cart on a rail and end with two small robots on one table: LeWM, a world model that plans by imagining, and a vision-language-action model that does what you type.</p>
+<p class="cta"><a class="btn" href="00_the_loop.html">Start with lecture 00</a><a href="#path">See all thirteen</a></p>
+</div>
+<div class="rig">
+<canvas id="table" tabindex="0" role="img" aria-label="A table seen from above with a dark gripper and a red, a green and a blue block. Move the pointer or use the arrow keys to drive the gripper and push the blocks."></canvas>
+<p class="hint"><b>Move your pointer over the table.</b> This is the table every lecture uses, and right now you are its policy.</p>
+<dl class="readout">
+<dt>The robot sees</dt><dd id="sees"><span></span><span class="red"></span><span class="green"></span><span class="blue"></span></dd>
+<dt>The robot does</dt><dd id="does"><span class="act"></span></dd>
+</dl>
+<button id="reset" type="button">Put the blocks back</button>
+</div>
+</div>
+
+<section id="path">
+<h2>The path</h2>
+<div class="part"><h3><span class="disc "></span>Control</h3><ol><li><a href="00_the_loop.html"><span class="n">00</span><span class="t">The loop</span><span class="b">Say what a policy and a world model are, and push a block by hand</span><span class="m">1 min to run</span></a></li><li><a href="01_feedback_control.html"><span class="n">01</span><span class="t">Feedback control</span><span class="b">Make a cart stop where you want, and compute the gains</span><span class="m">1 min to run</span></a></li><li><a href="02_planning.html"><span class="n">02</span><span class="t">Planning with a model</span><span class="b">Swing up a pendulum by searching through imagined futures</span><span class="m">1 min to run</span></a></li></ol></div><div class="part"><h3><span class="disc red"></span>World models</h3><ol><li><a href="03_learned_dynamics.html"><span class="n">03</span><span class="t">Learning the dynamics</span><span class="b">Do the same when nobody gives you the physics</span><span class="m">1 min to run</span></a></li><li><a href="04_from_pixels.html"><span class="n">04</span><span class="t">From pixels</span><span class="b">Explain why predicting pictures is a bad idea, and what collapse is</span><span class="m">2 min to run</span></a></li><li><a href="05_sigreg.html"><span class="n">05</span><span class="t">SIGReg</span><span class="b">Build LeWM's one unusual ingredient</span><span class="m">1 min to run</span></a></li></ol></div><div class="part"><h3><span class="disc green"></span>LeWM</h3><ol><li><a href="06_lewm_from_scratch.html"><span class="n">06</span><span class="t">LeWM from scratch</span><span class="b">Build and train the model, and watch it dream</span><span class="m">1 min to run</span></a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span><span class="t">Planning in latent space</span><span class="b">Reach a goal given only as a photo</span><span class="m">4 min to run</span></a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span><span class="t">What does it know?</span><span class="b">Test whether to trust it</span><span class="m">2 min to run</span></a></li></ol></div><div class="part"><h3><span class="disc blue"></span>VLAs</h3><ol><li><a href="09_imitation.html"><span class="n">09</span><span class="t">Copying an expert</span><span class="b">Copy an expert, and see why robots predict action chunks</span><span class="m">3 min to run</span></a></li><li><a href="10_flow_matching.html"><span class="n">10</span><span class="t">Flow matching</span><span class="b">Draw one of several right answers</span><span class="m">1 min to run</span></a></li><li><a href="11_tiny_vla.html"><span class="n">11</span><span class="t">A tiny VLA</span><span class="b">Type a sentence and have it obeyed</span><span class="m">1 min to run</span></a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span><span class="t">World model meets VLA</span><span class="b">Compare both, and combine them</span><span class="m">6 min to run</span></a></li></ol></div>
+<p class="shortcuts">In a hurry? <a href="00_the_loop.html">00</a>, <a href="02_planning.html">02</a>, <a href="04_from_pixels.html">04</a>, <a href="06_lewm_from_scratch.html">06</a>, <a href="07_planning_with_lewm.html">07</a> is the LeWM line. <a href="00_the_loop.html">00</a>, <a href="09_imitation.html">09</a>, <a href="10_flow_matching.html">10</a>, <a href="11_tiny_vla.html">11</a> is the VLA line.</p>
+</section>
+
+<section>
+<h2>Do the exercises</h2>
+<div class="two">
+<div>
+<p>Reading is enough to follow along. To write the code yourself, <a href="https://github.com/uddhavp22/robot-world-models">get the course folder</a> and run this inside it:</p>
+<pre class="cmd">uv run jupyter lab notebooks</pre>
+<p>Every lecture ends with short code to write. It checks itself, and the answers are folded away underneath. Each lecture page links its notebook.</p>
+</div>
+<div>
+<p>Four live demos open in a window, with <code>uv run python play.py</code> and one of these words:</p>
+<ul class="demos">
+<li><code>drive</code><span>The gripper follows your mouse, and you can record your own demonstrations.</span></li>
+<li><code>dream</code><span>Reality on the left, LeWM's imagination on the right.</span></li>
+<li><code>goal</code><span>Drag the blocks to where you want them, and LeWM plans its way there.</span></li>
+<li><code>talk</code><span>Type "push the green block left" and watch.</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section>
+<h2>How faithful is this?</h2>
+<p>LeWM here has the paper's design: the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. It is about a tenth of the size, and the table is far simpler than the paper's tasks.</p>
+<p>The VLA has the layout of &pi;<sub>0</sub> and SmolVLA but no pretrained language or vision model inside, so it knows 18 words and nothing about the world. Numbers in the lectures are measured on this toy table and say nothing about how the real systems compare.</p>
+<p>The papers: <a href="https://arxiv.org/abs/2603.19312">LeWM</a>, <a href="https://arxiv.org/abs/2410.24164">&pi;<sub>0</sub></a>, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a>, <a href="https://arxiv.org/abs/2304.13705">ACT</a>, and <a href="https://arxiv.org/abs/2609.05461">a critique of latent planning</a>. <a href="real_models.html">The real models</a> says how to run them.</p>
+</section>
+
+</main>
+<footer class="foot">Built from the course notebooks with <code>build_site.py</code>.</footer>
+<script defer src="assets/table.js"></script>
+</body>
+</html>

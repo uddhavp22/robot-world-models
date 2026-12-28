@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The real models | Robot world models</title>
+<meta name="description" content="Everything in the notebooks is the real idea at toy size. This page is for when you want the real size. The commands are copied from the official pages as they were on 14 December 2026. I have **not**">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' fill='%23f4f2ee'/%3E%3Ccircle cx='11' cy='20' r='6.5' fill='%23ec4647'/%3E%3Ccircle cx='21.5' cy='11' r='4.6' fill='%23292b33'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the lecture</a>
+<div class="layout">
+<nav class="side" aria-label="Lectures">
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#f4f2ee"/><circle cx="11" cy="20" r="6.5" fill="#ec4647"/><circle cx="21.5" cy="11" r="4.6" fill="#292b33"/></svg>Robot world models</a>
+<button class="menu-btn" type="button" aria-expanded="false">All lectures</button>
+<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>From pixels</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM from scratch</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>What does it know?</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Copying an expert</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model meets VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="real_models.html" aria-current="page">The real models</a></li></ul></div>
+</nav>
+<main class="main" id="content">
+<header><h1>Running the real models</h1></header>
+<div class="md wide"><p>Everything in the notebooks is the real idea at toy size. This page is for when you want the real size. The commands are copied from the official pages as they were on 14 December 2026. I have <strong>not</strong> run them on your machine, so if something fails, check the linked page first.</p>
+<p>Give each project its own folder and its own Python environment. Do not install them into this one.</p>
+<h2 id="step-1-lerobot-the-easiest-way-in">Step 1: LeRobot, the easiest way in</h2><p><a href="https://huggingface.co/docs/lerobot/installation">LeRobot</a> is Hugging Face's robotics library. It has the policies from notebooks 09 to 11 (ACT, diffusion, SmolVLA, pi0) and simulators, so you do not need a robot. It needs Python 3.12 or newer, and Apple GPU support needs macOS 15 or newer.</p>
+<div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>lerobot
+</pre></div>
+<div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'lerobot[training]'</span>
+</pre></div>
+<p><strong>A good first project:</strong> train ACT, the model that made action chunks popular. It has about 80 million parameters and is in the base install. Pick any dataset from the Hub and put its name in <code>--dataset.repo_id</code>.</p>
+<div class="highlight"><pre><span></span>lerobot-train<span class="w"> </span>--dataset.repo_id<span class="o">=</span>YOUR_DATASET<span class="w"> </span>--policy.type<span class="o">=</span>act<span class="w"> </span>--output_dir<span class="o">=</span>outputs/train/act_test<span class="w"> </span>--job_name<span class="o">=</span>act_test<span class="w"> </span>--policy.device<span class="o">=</span>mps
+</pre></div>
+<p>The docs quote about an hour for 100,000 steps on an NVIDIA A100. A laptop is many times slower, so start with a few thousand steps. The <a href="https://huggingface.co/docs/lerobot/main/en/il_sim">simulation page</a> says <code>mps</code> can be used on Apple silicon, without promising that everything is supported.</p>
+<h2 id="step-2-smolvla-a-real-vla-you-can-fine-tune">Step 2: SmolVLA, a real VLA you can fine-tune</h2><p><a href="https://huggingface.co/docs/lerobot/en/smolvla">SmolVLA</a> has 450 million parameters and the same layout as your TinyVLA. Fine-tuning takes roughly 4 hours for 20,000 steps on one A100. Without a GPU, the same page links a Colab notebook. Their advice is about 50 demonstrations to start with; 25 were not enough in their test.</p>
+<div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'lerobot[smolvla]'</span>
+</pre></div>
+<div class="highlight"><pre><span></span>lerobot-train<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--policy.path<span class="o">=</span>lerobot/smolvla_base<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dataset.repo_id<span class="o">=</span>lerobot/svla_so100_pickplace<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--policy.repo_id<span class="o">=</span><span class="si">${</span><span class="nv">HF_USER</span><span class="si">}</span>/my_smolvla<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--rename_map<span class="o">=</span><span class="s1">'{"observation.images.top": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--batch_size<span class="o">=</span><span class="m">64</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--steps<span class="o">=</span><span class="m">20000</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output_dir<span class="o">=</span>outputs/train/my_smolvla<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--job_name<span class="o">=</span>my_smolvla_training<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--policy.device<span class="o">=</span>cuda
+</pre></div>
+<p><code>--rename_map</code> matches the dataset's camera names to the ones the model expects. Leaving it out is the usual cause of a &quot;feature mismatch&quot; error.</p>
+<h2 id="step-3-the-official-lewm">Step 3: the official LeWM</h2><p>Code: <a href="https://github.com/lucas-maes/le-wm">lucas-maes/le-wm</a>. Paper: <a href="https://arxiv.org/abs/2603.19312">arXiv 2603.19312</a>. Project page: <a href="https://le-wm.github.io">le-wm.github.io</a>.</p>
+<p>The README only describes training on a GPU and never mentions Macs, so plan on a rented NVIDIA GPU. The paper says a few hours on one.</p>
+<div class="highlight"><pre><span></span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="o">=</span><span class="m">3</span>.10
+</pre></div>
+<div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+</pre></div>
+<div class="highlight"><pre><span></span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"stable-worldmodel[train,env]"</span>
+</pre></div>
+<p>Download the data from the <code>quentinll/lewm</code> collection on Hugging Face, unpack it, and put the <code>.h5</code> files under <code>~/.stable-wm/</code>. Then, inside the cloned repository:</p>
+<div class="highlight"><pre><span></span>python<span class="w"> </span>train.py<span class="w"> </span><span class="nv">data</span><span class="o">=</span>pusht
+</pre></div>
+<div class="highlight"><pre><span></span>python<span class="w"> </span>eval.py<span class="w"> </span>--config-name<span class="o">=</span>pusht.yaml<span class="w"> </span><span class="nv">policy</span><span class="o">=</span>pusht/lewm
+</pre></div>
+<p>Trained weights are on Hugging Face as <code>quentinll/lewm-pusht</code>, <code>lewm-cube</code>, <code>lewm-tworooms</code> and <code>lewm-reacher</code>. They must be converted first, with the script in the README.</p>
+<p><strong>What you will recognise in <code>jepa.py</code> and <code>module.py</code>:</strong></p>
+<table>
+<thead>
+<tr>
+  <th>there</th>
+  <th>here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>SIGReg</code>, 17 knots from 0 to 3, 1024 directions</td>
+  <td><code>wm/nets.py</code> <code>SIGReg</code>, the same numbers</td>
+</tr>
+<tr>
+  <td><code>ConditionalBlock</code></td>
+  <td><code>AdaBlock</code></td>
+</tr>
+<tr>
+  <td><code>JEPA.rollout</code></td>
+  <td><code>LeWM.imagine</code></td>
+</tr>
+<tr>
+  <td><code>JEPA.criterion</code></td>
+  <td><code>wm/plan.py</code> <code>latent_cost</code></td>
+</tr>
+</tbody>
+</table>
+<p>If you compare the paper with its code, note that they differ in small ways. The paper's appendix describes speeds from 0.2 to 4, and the code uses 0 to 3.</p>
+<h2 id="what-to-read-in-this-order">What to read, in this order</h2><ol>
+<li><strong>ACT</strong>, <a href="https://arxiv.org/abs/2304.13705">2304.13705</a>. Short, concrete, and you know all of it after notebook 09.</li>
+<li><strong>LeWM</strong>, <a href="https://arxiv.org/abs/2603.19312">2603.19312</a>. After notebooks 04 to 08.</li>
+<li><strong>pi0</strong>, <a href="https://arxiv.org/abs/2410.24164">2410.24164</a>, then <strong>SmolVLA</strong>, <a href="https://arxiv.org/abs/2506.01844">2506.01844</a>. After 10 and 11.</li>
+<li><strong>OpenVLA</strong>, <a href="https://arxiv.org/abs/2406.09246">2406.09246</a>, for the other way to output actions.</li>
+<li><strong>Do Latent World Models Really Select the Right Actions?</strong>, <a href="https://arxiv.org/abs/2609.05461">2609.05461</a>. The sceptic's view, after notebook 08.</li>
+</ol>
+</div>
+
+</main>
+</div>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body>
+</html>
