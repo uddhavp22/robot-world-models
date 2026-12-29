@@ -101,7 +101,7 @@
 best of    100 random plans: cost  317.9
 best of   1000 random plans: cost  308.1
 best of  10000 random plans: cost  304.3</pre></div></div>
-<div class="md"><p>Each time the number of guesses gets multiplied by ten, the gain is a little smaller. The problem with random shooting is that random guesses in 10 dimensions are mostly garbage and we never learn anything from the good ones.</p>
+<div class="md"><p>Each time the number of guesses gets multiplied by ten, the gain is a little smaller. The problem with random shooting is that random guesses in 10 dimensions are mostly bad and we never learn anything from the good ones.</p>
 <h2 id="learning-from-the-good-guesses-cem">Learning from the good guesses: CEM</h2><p>The <strong>cross-entropy method</strong> fixes that with one extra step. The first round of guesses comes from a Gaussian. Then we take the best 10 percent which are called the <strong>elites</strong>, move the Gaussian to where the elites are, and guess again.</p>
 <p>$$x_i \sim \mathcal N(\mu, \sigma^2) \quad\to\quad \text{elites} = \text{the } k \text{ lowest-cost } x_i \quad\to\quad \mu, \sigma \leftarrow \text{mean, std of the elites}$$</p>
 <p>Here $x_i$ is one guess, $\mu$ is the center of the Gaussian, $\sigma$ is its width and $k$ is the number of elites. CEM is easier to see on a landscape we can look at directly, so the next cell runs it on a cost with two inputs and several valleys where dark blue is low. This small run makes 60 guesses per round and keeps the best 10.</p>
@@ -201,7 +201,7 @@ frantic  kp =  86.79  kd = 12.34   for comparison, critical damping is 18.63</pr
 <h2 id="recap">Recap</h2><ul>
 <li><strong>CEM</strong> moves its guesses towards the best ones each round, and found a cost of 278.2 with 1,600 guesses where random guessing got to 304.3 with 10,000.</li>
 <li><strong>MPC</strong> plans two seconds ahead, executes the first 0.2 seconds and plans again, which got the arm to the top in about 6 seconds.</li>
-<li>Replanning forgave a planner that believed gravity was 9 but one that believed 7 never got the arm up.</li>
+<li>Replanning made up for a planner that believed gravity was 9 but one that believed 7 never got the arm up.</li>
 <li>For linear dynamics with a quadratic cost the best gains can be computed without a search, which is <strong>LQR</strong>.</li>
 </ul>
 <h2 id="your-turn">Your turn</h2><p><strong>1.</strong> Write one round of CEM.</p>

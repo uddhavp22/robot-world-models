@@ -1,8 +1,8 @@
 # Robot world models: control, LeWM and VLAs at toy size
 
-I thought world models and VLAs were interesting so I made these notebooks in order to learn them in the simplest possible way, because compute is hard to get and it's hard to train these models at a meaningful scale. There are thirteen notebooks that cover control, world models, **LeWM** and **VLAs**, and everything in them is at toy size and runs on a laptop.
+I thought world models and VLAs were interesting so I made these notebooks in order to learn them in the simplest possible way. Compute is hard to get and it's hard to train these models at a meaningful scale, which is a big reason I made everything small enough to run on a laptop. There are thirteen notebooks that cover control, world models, **LeWM** and **VLAs**.
 
-Everything runs on a laptop so you don't need a robot or a cloud GPU, and the run times below are from an M3 Pro MacBook. The lectures can also be read as a website at [uddhavp22.github.io/robot-world-models](https://uddhavp22.github.io/robot-world-models/).
+You don't need a robot or a cloud GPU, and the run times below are from an M3 Pro MacBook. The lectures can also be read as a website at [uddhavp22.github.io/robot-world-models](https://uddhavp22.github.io/robot-world-models/).
 
 ## Start
 

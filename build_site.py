@@ -229,7 +229,7 @@ def front():
 <div class="hero">
 <div>
 <h1>How a robot decides what to do</h1>
-<p class="lede">I thought world models and VLAs were interesting so I made these notebooks in order to learn them in the simplest possible way, because compute is hard to get and it's hard to train these models at a meaningful scale. There are thirteen notebooks that cover control, world models, LeWM and VLAs, and everything in them is at toy size and runs on a laptop.</p>
+<p class="lede">I thought world models and VLAs were interesting so I made these notebooks in order to learn them in the simplest possible way. Compute is hard to get and it's hard to train these models at a meaningful scale, which is a big reason I made everything small enough to run on a laptop. There are thirteen notebooks that cover control, world models, LeWM and VLAs.</p>
 <p class="by">by <a href="{AUTHOR_URL}">{AUTHOR}</a></p>
 <p class="cta"><a class="btn" href="00_the_loop.html">Start with lecture 00</a><a href="#path">See all thirteen</a></p>
 </div>
