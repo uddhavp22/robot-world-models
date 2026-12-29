@@ -2,7 +2,7 @@
 
 Every formula and term from the series on one page, with the notebook where it gets built. The point of this page is that you don't have to scroll back through the notebooks in order to find something.
 
-## the formulas
+## The formulas
 
 | what | formula | notebook |
 |---|---|---|
@@ -24,7 +24,7 @@ Every formula and term from the series on one page, with the notebook where it g
 | flow matching | $x_\tau=(1-\tau)\varepsilon+\tau a$, learn $v(x_\tau,\tau)\approx a-\varepsilon$ | 10 |
 | sampling a flow | $x \leftarrow x + \delta\,v(x,\tau)$, ten steps from noise | 10 |
 
-## the words
+## The words
 
 **Action chunk.** A bunch of future actions predicted at once (09).
 **AdaLN-zero.** The action gets to turn the knobs of a network layer, and it starts out at "no effect" (06).

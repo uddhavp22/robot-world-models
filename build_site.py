@@ -32,7 +32,7 @@ PARTS = [
         ("04_from_pixels", "why predicting pixels is a bad idea, and what collapse is", 2),
         ("05_sigreg", "the one part of LeWM that isn't a standard building block", 1)]),
     ("LeWM", "green", [
-        ("06_lewm_from_scratch", "building and training the model, then watching it dream", 1),
+        ("06_lewm_from_scratch", "building and training the model, then looking at what it imagines", 1),
         ("07_planning_with_lewm", "reaching a goal that's only given as a photo", 4),
         ("08_what_does_it_know", "checking how much you should trust it", 2)]),
     ("VLAs", "blue", [
@@ -217,7 +217,7 @@ def front():
     get = (f'<p>You can follow everything by reading but the ideas stick better when you run the code yourself. '
            f'<a href="{REPO_URL}">Get the course folder</a> and run this inside it:</p>' if REPO_URL else
            '<p>You can follow everything by reading but the ideas stick better when you run the code yourself. Run this inside the course folder:</p>')
-    (OUT / "index.html").write_text(f"""{head(f"{COURSE}: from a sliding cart to LeWM and VLAs",
+    (OUT / "index.html").write_text(f"""{head(f"{COURSE}: control, LeWM and VLAs at toy size",
         "Thirteen notebooks I made to learn robot control, world models, LeWM and vision-language-action models by building all of it at toy size. Everything runs on a laptop.", front=True)}<body>
 <a class="skip" href="#path">Skip to the lectures</a>
 <header class="top">
@@ -228,14 +228,14 @@ def front():
 
 <div class="hero">
 <div>
-<h1>how a robot decides what to do</h1>
-<p class="lede">I didn't know much about robotics, control or world models, so I made these thirteen notebooks in order to learn it by building everything at toy size. The series starts with a cart on a rail and ends with two small models that share one table, where the first is LeWM which is a world model that plans by imagining, and the second is a small vision-language-action model that does what you type. All of it runs on a laptop.</p>
+<h1>How a robot decides what to do</h1>
+<p class="lede">I thought world models and VLAs were interesting so I made these notebooks in order to learn them in the simplest possible way, because compute is hard to get and it's hard to train these models at a meaningful scale. There are thirteen notebooks that cover control, world models, LeWM and VLAs, and everything in them is at toy size and runs on a laptop.</p>
 <p class="by">by <a href="{AUTHOR_URL}">{AUTHOR}</a></p>
 <p class="cta"><a class="btn" href="00_the_loop.html">Start with lecture 00</a><a href="#path">See all thirteen</a></p>
 </div>
 <div class="rig">
 <canvas id="table" tabindex="0" role="img" aria-label="A table seen from above with a dark gripper and a red, a green and a blue block. Move the pointer or use the arrow keys to drive the gripper and push the blocks."></canvas>
-<p class="hint"><b>Move your pointer over the table.</b> This is the table every lecture uses, and right now you're the policy.</p>
+<p class="hint"><b>Move your pointer over the table.</b> This is the table from the lectures, and your pointer moves the gripper.</p>
 <dl class="readout">
 <dt>The robot sees</dt><dd id="sees"><span></span><span class="red"></span><span class="green"></span><span class="blue"></span></dd>
 <dt>The robot does</dt><dd id="does"><span class="act"></span></dd>
@@ -245,13 +245,13 @@ def front():
 </div>
 
 <section id="path">
-<h2>the lectures</h2>
+<h2>The lectures</h2>
 {''.join(parts)}
 <p class="shortcuts">Short on time? {lewm} gets you to LeWM, and {vla} gets you to the VLA.</p>
 </section>
 
 <section>
-<h2>running it yourself</h2>
+<h2>Running it yourself</h2>
 <div class="two">
 <div>
 {get}
@@ -271,7 +271,7 @@ def front():
 </section>
 
 <section>
-<h2>how close is this to the real thing?</h2>
+<h2>How close is this to the real thing?</h2>
 <p>The LeWM here follows the paper's design so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. The differences are that it's about a tenth of the size and the table is a lot simpler than the tasks in the paper.</p>
 <p>The VLA is laid out like &pi;<sub>0</sub> and SmolVLA but there is no pretrained language or vision model inside it, which means it knows 18 words and nothing about the world. All of the numbers in the lectures are measured on this toy table so they don't tell you anything about how the real systems compare.</p>
 <p>The papers: <a href="https://arxiv.org/abs/2603.19312">LeWM</a>, <a href="https://arxiv.org/abs/2410.24164">&pi;<sub>0</sub></a>, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a>, <a href="https://arxiv.org/abs/2304.13705">ACT</a>, and <a href="https://arxiv.org/abs/2609.05461">a critique of latent planning</a>. The <a href="real_models.html">real models</a> page has the commands for running the full-size versions.</p>
