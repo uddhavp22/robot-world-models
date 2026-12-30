@@ -24,22 +24,22 @@ KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
 # part name, disc colour, lectures (file stem, what it covers, minutes to run)
 PARTS = [
     ("Control", "", [
-        ("00_the_loop", "what a policy and a world model are, plus pushing a block by hand", 1),
-        ("01_feedback_control", "getting a cart to stop where you want, and where the gains come from", 1),
-        ("02_planning", "swinging up a pendulum by searching through imagined futures", 1)]),
+        ("00_the_loop", "states, observations, actions, open-loop and closed-loop control", 1),
+        ("01_feedback_control", "PD control of a cart: gains, critical damping, steady-state error, delay", 1),
+        ("02_planning", "random shooting, CEM and MPC on a pendulum swing-up, then LQR", 1)]),
     ("World models", "red", [
-        ("03_learned_dynamics", "doing the same thing when nobody gives you the physics", 1),
-        ("04_from_pixels", "why predicting pixels is a bad idea, and what collapse is", 2),
-        ("05_sigreg", "the one part of LeWM that isn't a standard building block", 1)]),
+        ("03_learned_dynamics", "a dynamics model fit to data, rollout error, data coverage", 1),
+        ("04_from_pixels", "pixel loss, prediction in latent space, collapse", 2),
+        ("05_sigreg", "the Epps-Pulley statistic and random projections", 1)]),
     ("LeWM", "green", [
-        ("06_lewm_from_scratch", "building and training the model, then looking at what it imagines", 1),
-        ("07_planning_with_lewm", "reaching a goal that's only given as a photo", 4),
-        ("08_what_does_it_know", "checking how much you should trust it", 2)]),
+        ("06_lewm_from_scratch", "encoder, predictor, loss and training of a small LeWM", 1),
+        ("07_planning_with_lewm", "reaching a goal image with CEM on LeWM's rollouts", 4),
+        ("08_what_does_it_know", "linear probes, surprise, temporal straightening, reliability of the cost", 2)]),
     ("VLAs", "blue", [
-        ("09_imitation", "copying an expert, and why robots predict chunks of actions", 3),
-        ("10_flow_matching", "how to output one answer when several are right", 1),
-        ("11_tiny_vla", "typing a sentence and having the robot do it", 1),
-        ("12_world_model_vs_vla", "both on the same table, compared and then combined", 6)]),
+        ("09_imitation", "behavior cloning, compounding error, DAgger, action chunks", 3),
+        ("10_flow_matching", "multimodal actions, flow matching, action tokens", 1),
+        ("11_tiny_vla", "a 5.4-million-parameter VLA: tokens, prefix network, action expert, ablations", 1),
+        ("12_world_model_vs_vla", "LeWM planning and the VLA on the same tables, alone and combined", 6)]),
 ]
 DOCS = [("cheatsheet", "Cheat sheet"), ("real_models", "The real models")]
 
@@ -60,6 +60,10 @@ def markdown(text, sections=None):
     h = re.sub(r'<a class="anchor-link"[^>]*>.*?</a>', "", h)
     h = re.sub(r'href="(?:\.\./notebooks/)?(\d\d_\w+)\.ipynb"', r'href="\1.html"', h)
     h = re.sub(r'href="(?:\.\./docs/|docs/)?(\w+)\.md"', r'href="\1.html"', h)
+    # an animation: <video src="../video/02-mpc.mp4" ...> in the notebook -> a figure that plays the copy in site/video/
+    h = re.sub(r'(?:<p>)?<video src="\.\./video/([\w-]+)\.mp4"[^>]*></video>(?:</p>)?',
+               r'<figure class="clip"><video src="video/\1.mp4" poster="video/\1.jpg" width="1920" height="1080" '
+               r'controls loop muted playsinline preload="none"></video></figure>', h)
 
     def heading(m):
         level, inner = m.group(1), m.group(2)
@@ -214,11 +218,11 @@ def front():
     line = lambda stems: ", ".join(f'<a href="{s}.html">{s[:2]}</a>' for s in stems)
     lewm = line(["00_the_loop", "02_planning", "04_from_pixels", "06_lewm_from_scratch", "07_planning_with_lewm"])
     vla = line(["00_the_loop", "09_imitation", "10_flow_matching", "11_tiny_vla"])
-    get = (f'<p>You can follow everything by reading but the ideas stick better when you run the code yourself. '
+    get = (f'<p>Everything can be read without running it, but the notebooks are meant to be run. '
            f'<a href="{REPO_URL}">Get the course folder</a> and run this inside it:</p>' if REPO_URL else
-           '<p>You can follow everything by reading but the ideas stick better when you run the code yourself. Run this inside the course folder:</p>')
+           '<p>Everything can be read without running it, but the notebooks are meant to be run. Run this inside the course folder:</p>')
     (OUT / "index.html").write_text(f"""{head(f"{COURSE}: control, LeWM and VLAs at toy size",
-        "Thirteen notebooks I made to learn robot control, world models, LeWM and vision-language-action models by building all of it at toy size. Everything runs on a laptop.", front=True)}<body>
+        "Thirteen notebooks I made to learn robot control, world models, LeWM and vision-language-action models by building each of them at toy size. Everything runs on a laptop.", front=True)}<body>
 <a class="skip" href="#path">Skip to the lectures</a>
 <header class="top">
 <a class="brand" href="index.html">{LOGO}{COURSE}</a>
@@ -228,8 +232,8 @@ def front():
 
 <div class="hero">
 <div>
-<h1>How a robot decides what to do</h1>
-<p class="lede">I thought world models and VLAs were interesting so I made these notebooks in order to learn them in the simplest possible way. Compute is hard to get and it's hard to train these models at a meaningful scale, which is a big reason I made everything small enough to run on a laptop. There are thirteen notebooks that cover control, world models, LeWM and VLAs.</p>
+<h1>Robot world models</h1>
+<p class="lede">I thought world models and VLAs were interesting, so I made these notebooks to learn them in the simplest possible way. Compute is hard to get, and it's hard to train these models at a meaningful scale, which is a big reason everything here is small enough to run on a laptop.</p>
 <p class="by">by <a href="{AUTHOR_URL}">{AUTHOR}</a></p>
 <p class="cta"><a class="btn" href="00_the_loop.html">Start with lecture 00</a><a href="#path">See all thirteen</a></p>
 </div>
@@ -237,43 +241,43 @@ def front():
 <canvas id="table" tabindex="0" role="img" aria-label="A table seen from above with a dark gripper and a red, a green and a blue block. Move the pointer or use the arrow keys to drive the gripper and push the blocks."></canvas>
 <p class="hint"><b>Move your pointer over the table.</b> This is the table from the lectures, and your pointer moves the gripper.</p>
 <dl class="readout">
-<dt>The robot sees</dt><dd id="sees"><span></span><span class="red"></span><span class="green"></span><span class="blue"></span></dd>
-<dt>The robot does</dt><dd id="does"><span class="act"></span></dd>
+<dt>State</dt><dd id="sees"><span></span><span class="red"></span><span class="green"></span><span class="blue"></span></dd>
+<dt>Action</dt><dd id="does"><span class="act"></span></dd>
 </dl>
 <button id="reset" type="button">Put the blocks back</button>
 </div>
 </div>
 
 <section id="path">
-<h2>The lectures</h2>
+<h2>Lectures</h2>
 {''.join(parts)}
-<p class="shortcuts">Short on time? {lewm} gets you to LeWM, and {vla} gets you to the VLA.</p>
+<p class="shortcuts">The shortest path to LeWM is {lewm}, and the shortest path to the VLA is {vla}.</p>
 </section>
 
 <section>
-<h2>Running it yourself</h2>
+<h2>Running the notebooks</h2>
 <div class="two">
 <div>
 {get}
 <pre class="cmd">uv run jupyter lab notebooks</pre>
-<p>Every lecture ends with some code for you to write which checks itself, and the answers are folded away underneath in case you get stuck. Each lecture page also links its notebook.</p>
+<p>Lectures 00 to 11 end with exercises, most of which are code that checks itself, with the answers folded away underneath. Each lecture page also links its notebook.</p>
 </div>
 <div>
-<p>There are also four live demos that open in a window. Run <code>uv run python play.py</code> with one of these words:</p>
+<p>Four live demos open in a window. Run <code>uv run python play.py</code> with one of these words:</p>
 <ul class="demos">
 <li><code>drive</code><span>The gripper follows your mouse, and you can record your own demonstrations.</span></li>
-<li><code>dream</code><span>Reality on the left and what LeWM imagines on the right.</span></li>
+<li><code>dream</code><span>The real table on the left and LeWM's rollout on the right.</span></li>
 <li><code>goal</code><span>Drag the blocks to where you want them and LeWM plans its way there.</span></li>
-<li><code>talk</code><span>Type "push the green block left" and see if it listens.</span></li>
+<li><code>talk</code><span>Type "push the green block left" and the VLA acts on it.</span></li>
 </ul>
 </div>
 </div>
 </section>
 
 <section>
-<h2>How close is this to the real thing?</h2>
-<p>The LeWM here follows the paper's design so it has the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. The differences are that it's about a tenth of the size and the table is a lot simpler than the tasks in the paper.</p>
-<p>The VLA is laid out like &pi;<sub>0</sub> and SmolVLA but there is no pretrained language or vision model inside it, which means it knows 18 words and nothing about the world. All of the numbers in the lectures are measured on this toy table so they don't tell you anything about how the real systems compare.</p>
+<h2>Differences from the real models</h2>
+<p>The LeWM here follows the paper's design: the same loss, the same SIGReg settings as the published code, the same action conditioning and the same planner. It is about a tenth of the size, and the table is a lot simpler than the tasks in the paper.</p>
+<p>The VLA is laid out like &pi;<sub>0</sub> and SmolVLA, but there is no pretrained language or vision model inside it, so it knows 18 words and nothing about the world. All of the numbers in the lectures are measured on this toy table, so they say nothing about how the real systems compare.</p>
 <p>The papers: <a href="https://arxiv.org/abs/2603.19312">LeWM</a>, <a href="https://arxiv.org/abs/2410.24164">&pi;<sub>0</sub></a>, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, <a href="https://arxiv.org/abs/2406.09246">OpenVLA</a>, <a href="https://arxiv.org/abs/2304.13705">ACT</a>, and <a href="https://arxiv.org/abs/2609.05461">a critique of latent planning</a>. The <a href="real_models.html">real models</a> page has the commands for running the full-size versions.</p>
 </section>
 
@@ -291,6 +295,8 @@ if __name__ == "__main__":
         (OUT / d).mkdir(parents=True)
     for f in (ROOT / "web").iterdir():
         shutil.copy(f, OUT / "assets" / f.name)
+    if (ROOT / "video").is_dir():                                 # the animations, made by anim/export.sh
+        shutil.copytree(ROOT / "video", OUT / "video")
     (OUT / ".nojekyll").write_text("")                           # tells GitHub Pages to serve the files as they are
 
     ORDER = [stem for _, _, lectures in PARTS for stem, _, _ in lectures]

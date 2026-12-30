@@ -96,6 +96,11 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 5vw, 3.1rem)/1.06 var(--sans); letter-sp
 .out figure { margin: 0.9rem 0 0; }
 .out img { display: block; }
 
+/* an animation inside the text */
+/* wider than the text column on a desktop, so the labels in the clip stay readable */
+.clip { margin: 1.5rem 0 1.7rem; width: min(68rem, calc(100vw - var(--side) - 2 * clamp(1.2rem, 4vw, 4rem))); }
+.clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #0c0e12; }
+
 /* code colours, taken from the blocks */
 .k, .kn, .kd, .kc, .kr, .ow, .kt { color: #1a57ad; }
 .s, .s1, .s2, .sa, .sb, .sc, .sh, .si, .se, .sx, .sr, .ss { color: #00702a; }
@@ -168,6 +173,7 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 5vw, 3.1rem)/1.06 var(--sans); letter-sp
 /* ------------------------------------------------------------ small screens */
 @media (max-width: 60rem) {
   .layout { display: block; }
+  .clip { width: 100%; }
   .side { position: static; height: auto; padding: 0.9rem 1.2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .side .brand { margin: 0; }
   .menu-btn { display: inline-block; padding: 0.4rem 0.8rem; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: 600 0.85rem/1.2 var(--sans); cursor: pointer; }

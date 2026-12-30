@@ -40,4 +40,17 @@
     window.addEventListener("scroll", mark, { passive: true });
     mark();
   }
+
+  // An animation plays while most of it is on screen and pauses when it leaves.
+  var clips = document.querySelectorAll(".clip video");
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (clips.length && !still && "IntersectionObserver" in window) {
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.6 });
+    Array.prototype.forEach.call(clips, function (v) { watch.observe(v); });
+  }
 })();
