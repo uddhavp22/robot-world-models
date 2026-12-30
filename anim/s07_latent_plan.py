@@ -27,15 +27,14 @@ Beats
 import numpy as np
 from manim import (
     DOWN, LEFT, RIGHT, UP, Arrow, Create, Dot, FadeIn, FadeOut, GrowArrow, LaggedStart, Line, Scene, Transform,
-    UpdateFromAlphaFunc, VGroup, interpolate_color, linear, ManimColor,
+    UpdateFromAlphaFunc, VGroup, linear,
 )
 
 from common import (
-    AXIS, BG, GOAL, INK, LABEL, MODEL, MUTED, READOUT, TABLE, TICK, TRUE, NumberColumn, Table, assert_in_frame, label,
+    AXIS, GOAL, INK, LABEL, MODEL, MUTED, READOUT, TABLE, TICK, TRUE, NumberColumn, Table, assert_in_frame, label,
     load, maths, number, polyline,
 )
 
-DIM = interpolate_color(ManimColor(TABLE), ManimColor(BG), 0.62)      # the table while the planner is only imagining
 SHOWN = 5                                                             # entries of each description on screen
 
 
@@ -226,7 +225,7 @@ class LatentPlan(Scene):
         self.wait(0.7)
 
         # ------------------------------------------------ beat 3: one guess, slowly; then another
-        self.play(now.top.animate.set_fill(DIM), FadeOut(many), FadeOut(enc_l_lbl), FadeOut(hdr_now), FadeOut(f_now),
+        self.play(FadeOut(many), FadeOut(enc_l_lbl), FadeOut(hdr_now), FadeOut(f_now),
                   run_time=0.6)
         self.play(FadeIn(lewm_lbl), enc_l.animate.set_color(MODEL), FadeIn(hdr_hat), FadeIn(f_hat), FadeIn(end_lbl),
                   col.entries.animate.set_color(MODEL), readout.animate.set_color(MODEL), run_time=0.7)
@@ -306,7 +305,7 @@ class LatentPlan(Scene):
             m.place(c)
             trail.put_start_and_end_on(np.array([X(c_now), ax_y, 0]), np.array([X(c) - 1e-3, ax_y, 0]))
 
-        self.play(now.top.animate.set_fill(TABLE), plan.animate.set_stroke(opacity=0.55), run_time=0.6)
+        self.play(plan.animate.set_stroke(opacity=0.55), run_time=0.6)
         self.add(trace, trail)
         self.play(UpdateFromAlphaFunc(now, play_table), UpdateFromAlphaFunc(trace, play_trace),
                   UpdateFromAlphaFunc(mark_now, play_marker), UpdateFromAlphaFunc(trail, lambda m, a: None),

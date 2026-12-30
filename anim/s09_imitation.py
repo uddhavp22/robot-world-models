@@ -34,16 +34,15 @@ Beats
 """
 import numpy as np
 from manim import (
-    DOWN, LEFT, ORIGIN, RIGHT, UP, Circle, Create, DashedVMobject, Dot, FadeIn, FadeOut, LaggedStart, ManimColor,
-    Rectangle, Scene, UpdateFromAlphaFunc, VGroup, VMobject, interpolate_color, linear, smooth,
+    DOWN, LEFT, ORIGIN, RIGHT, UP, Circle, Create, DashedVMobject, Dot, FadeIn, FadeOut, LaggedStart,
+    Rectangle, Scene, UpdateFromAlphaFunc, VGroup, VMobject, linear, smooth,
 )
 
 from common import (
-    BG, ERROR, GOAL, LABEL, MODEL, TABLE, TICK, TRUE, Table, assert_in_frame, label, load, number, plot_axes,
+    ERROR, GOAL, LABEL, MODEL, TABLE, TICK, TRUE, Table, assert_in_frame, label, load, number, plot_axes,
     polyline,
 )
 
-DIM = interpolate_color(ManimColor(TABLE), ManimColor(BG), 0.62)     # the table top, darkened so blue and amber read on it
 SIDE = 5.7                                                           # the table's side in the frame
 ARROW = 0.75                                                         # frame length of an action of size 1
 EDGE = 0.22                                                          # wm/world.py: a push is done this close to the wall
@@ -77,7 +76,7 @@ def plated(text, color):
     """A label that sits on the table among the paths: the words on a patch of table colour."""
     words = label(text, color) if isinstance(text, str) else VGroup(*[label(t, color) for t in text]).arrange(
         DOWN, buff=0.1, aligned_edge=LEFT)
-    patch = Rectangle(width=words.width + 0.2, height=words.height + 0.18, stroke_width=0, fill_color=DIM, fill_opacity=0.88)
+    patch = Rectangle(width=words.width + 0.2, height=words.height + 0.18, stroke_width=0, fill_color=TABLE, fill_opacity=0.88)
     return VGroup(patch.move_to(words).set_z_index(8.5), words.set_z_index(9))
 
 
@@ -95,7 +94,6 @@ class Imitation(Scene):
 
         # ------------------------------------------------ the table, the goal strip, the recordings
         table = Table(demos[0, 0], side=SIDE).move_to(np.array([-3.75, 0.1, 0.0]))
-        table.top.set_fill(DIM)
         table.blocks.set_z_index(4)
         table.gripper.set_z_index(6)
         strip = Rectangle(width=EDGE * SIDE, height=SIDE - 0.1, stroke_width=0, fill_color=GOAL, fill_opacity=0.22)

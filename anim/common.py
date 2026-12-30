@@ -1,8 +1,9 @@
 """Shared style and rigs for the lecture animations.
 
 Colours, type and the frame match the SIGReg explainer in uddhavs-manim, so the
-clips read as one family: near-black ground, Computer Modern for words and
-mathematics, colour used by role.
+clips read as one family: Computer Modern for words and mathematics, colour
+used by role. The ground is the lecture page's white, so a clip sits in the
+page like a figure.
 
 Rules the scenes follow:
   - no titles and no sentences on screen: labels on objects, numbers, formulas
@@ -13,6 +14,7 @@ Rules the scenes follow:
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -23,23 +25,26 @@ from manim import (
 from manim import Text as _ManimText
 
 # ---------------------------------------------------------------- colour roles
-BG = "#0C0E12"
-INK = "#EDF0F4"        # primary text and the "look here" highlight
-MUTED = "#8A93A0"      # labels, context
-AXIS = "#5A6472"       # axis lines and ticks
-GRID = "#2A303A"       # panel furniture
+BG = "#FFFFFF"         # the lecture page's paper
+INK = "#191919"        # primary text and the "look here" highlight
+MUTED = "#666666"      # labels, context
+AXIS = "#8C8C8C"       # axis lines and ticks
+GRID = "#E4E1DA"       # panel furniture
 
-TRUE = "#4FA8E8"       # what really happens: the real system, data, the expert
-MODEL = "#F0B429"      # what is imagined or predicted: a model's output, a plan
-GOAL = "#5FCF80"       # the target, the goal, a direction
-ERROR = "#E8615A"      # a gap, an error, a failure
-AVERAGE = "#9D6FE0"    # an average of other things
-RIVAL = "#38DCC9"      # a second thing of the same kind, to compare
+TRUE = "#1F6FD0"       # what really happens: the real system, data, the expert
+MODEL = "#C27C00"      # what is imagined or predicted: a model's output, a plan
+GOAL = "#12893A"       # the target, the goal, a direction
+ERROR = "#D4372F"      # a gap, an error, a failure
+AVERAGE = "#7B4BD6"    # an average of other things
+RIVAL = "#0E9C8F"      # a second thing of the same kind, to compare
 
 # the simulated table, as the notebooks draw it
 TABLE = "#F4F2EE"
 GRIPPER = "#292B33"
 BLOCK = {"red": "#EC4647", "green": "#009933", "blue": "#257DE0"}
+
+# ANIM_BG=<colour> renders on another ground, which shows anything left in Manim's default white
+config.background_color = os.environ.get("ANIM_BG", BG)
 
 # ---------------------------------------------------------------- type
 FONT = "Computer Modern"

@@ -51,6 +51,14 @@
         else e.target.pause();
       });
     }, { threshold: 0.6 });
-    Array.prototype.forEach.call(clips, function (v) { watch.observe(v); });
+    Array.prototype.forEach.call(clips, function (v) {
+      watch.observe(v);
+      // It sits in the page like a figure: the player's controls show only while it is pointed at, touched or focused.
+      v.controls = false; v.tabIndex = 0;
+      v.addEventListener("pointerenter", function () { v.controls = true; });
+      v.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && document.activeElement !== v) v.controls = false; });
+      v.addEventListener("focus", function () { v.controls = true; });
+      v.addEventListener("blur", function () { v.controls = false; });
+    });
   }
 })();
