@@ -76,7 +76,7 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 5vw, 3.1rem)/1.06 var(--sans); letter-sp
 .md table { border-collapse: collapse; margin: 0.4rem 0 1.4rem; font: 400 0.92rem/1.45 var(--sans); display: block; overflow-x: auto; max-width: 100%; }
 .md.wide { max-width: none; }
 .md.wide > p, .md.wide > ul, .md.wide > ol, .md.wide > h2, .md.wide > h3 { max-width: 41rem; }
-.md th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--ink); padding: 0.35rem 1.1rem 0.35rem 0; white-space: nowrap; }
+.md th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--ink); padding: 0.35rem 1.1rem 0.35rem 0; vertical-align: bottom; }
 .md td { border-bottom: 1px solid var(--line); padding: 0.45rem 1.1rem 0.45rem 0; vertical-align: top; }
 .md td:first-child { font-weight: 600; }
 .md details { margin: 0 0 1.2rem; border: 1px solid var(--line); border-radius: 6px; padding: 0 1rem; }
@@ -102,6 +102,7 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 5vw, 3.1rem)/1.06 var(--sans); letter-sp
 /* drawn on the page's own white, so there is no frame around it */
 .clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--paper); }
 .clip figcaption { max-width: 44rem; margin: 0.5rem 0 0; font: 400 0.92rem/1.5 var(--sans); color: var(--muted); }
+.md .figcap { max-width: 44rem; margin: -0.6rem 0 1.3rem; font: 400 0.92rem/1.5 var(--sans); color: var(--muted); }
 
 /* code colours, taken from the blocks */
 .k, .kn, .kd, .kc, .kr, .ow, .kt { color: #1a57ad; }

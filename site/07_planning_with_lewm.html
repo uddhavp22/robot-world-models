@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>07 Planning in latent space | Robot world models</title>
-<meta name="description" content="LeWM predicts the latent of the next frame from the latents of up to three past frames and their action blocks ([lecture 06](06_lewm_from_scratch.ipynb)). To control the table with it we put it where ">
+<meta name="description" content="In this lecture we use LeWM to control the tabletop. The task is specified by an image. We&#x27;re given the current frame and a goal frame that shows where the gripper and the block should end up, and we ">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' fill='%23f4f2ee'/%3E%3Ccircle cx='11' cy='20' r='6.5' fill='%23ec4647'/%3E%3Ccircle cx='21.5' cy='11' r='4.6' fill='%23292b33'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -15,16 +15,17 @@
 <nav class="side" aria-label="Lectures">
 <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#f4f2ee"/><circle cx="11" cy="20" r="6.5" fill="#ec4647"/><circle cx="21.5" cy="11" r="4.6" fill="#292b33"/></svg>Robot world models</a>
 <button class="menu-btn" type="button" aria-expanded="false">All lectures</button>
-<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The control loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>JEPA and representation collapse</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM</a></li><li><a href="07_planning_with_lewm.html" aria-current="page"><span class="n">07</span>Planning in latent space</a><ul class="sections"><li><a href="#one-plan">One plan</a></li><li><a href="#success-rate-against-an-oracle">Success rate against an oracle</a></li><li><a href="#replanning-with-a-terminal-cost">Replanning with a terminal cost</a></li><li><a href="#goal-distance">Goal distance</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#references">References</a></li></ul></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>Probing the world model</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Imitation learning</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model vs. VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
+<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The control loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>JEPA and representation collapse</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM from scratch</a></li><li><a href="07_planning_with_lewm.html" aria-current="page"><span class="n">07</span>Planning in latent space</a><ul class="sections"><li><a href="#cem-on-a-single-task">CEM on a single task</a></li><li><a href="#success-rate-against-an-oracle">Success rate against an oracle</a></li><li><a href="#replanning-with-a-terminal-cost">Replanning with a terminal cost</a></li><li><a href="#goal-distance-and-planning-horizon">Goal distance and planning horizon</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#references">References</a></li></ul></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>Probing the world model</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Imitation learning</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model vs. VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
 </nav>
 <main class="main" id="content">
 <header><p class="where"><span class="disc green"></span>LeWM, lecture 07</p><h1>Planning in latent space</h1><p class="meta">Runs in about 4 minutes. To do the exercises, <a href="notebooks/07_planning_with_lewm.ipynb" download>download this notebook</a> or <a href="https://github.com/uddhavp22/robot-world-models">get the whole course</a>.</p></header>
-<div class="md"><p>LeWM predicts the latent of the next frame from the latents of up to three past frames and their action blocks (<a href="06_lewm_from_scratch.html">lecture 06</a>). To control the table with it we put it where <a href="02_planning.html">lecture 02</a> had the pendulum simulator, as the dynamics inside a planner. The task is given as an image: from the current frame and a frame that shows where the gripper and the block should end up, find actions that take the table from one to the other.</p>
-<p>A planner needs dynamics, a cost and a search. The dynamics are the predictor's rollout and the search is CEM. The cost has to compare the end of a rollout with the goal, and since the model never produces an image, the comparison is made between latents. Encode the goal image, $z_g = \text{enc}(o_g)$, and charge a plan the squared distance between its last predicted latent and $z_g$:</p>
+<div class="md"><p>In this lecture we use <a href="06_lewm_from_scratch.html">LeWM</a> to control the tabletop. The task is specified by an image. We're given the current frame and a goal frame that shows where the gripper and the block should end up, and we want actions that take the environment from one to the other. To find them, we use LeWM as the dynamics model inside a <a href="02_planning.html">planner</a>, the way we used the simulator for the pendulum.</p>
+<p>A planner needs dynamics, a cost and a search. LeWM predicts the latent of the next frame from the latents of up to three past frames and their action blocks, so the dynamics are its rollout. The search is CEM. The cost has to compare the end of a rollout with the goal. Since LeWM never produces an image, we make that comparison in latent space. We encode the goal image as $z_g = \text{enc}(o_g)$ and take the cost of a plan to be the squared distance between its last predicted latent and $z_g$:</p>
 <p>$$\min_{a_{1:H}}\; \lVert \hat z_H - z_g \rVert^2 , \qquad \hat z_0 = \text{enc}(o_{\text{now}}), \quad \hat z_{t+1} = \text{pred}(\hat z_t, a_t).$$</p>
-<p>An action block $a_t$ is 5 table steps, 10 numbers. With $H = 5$ a plan covers 25 table steps and has 50 numbers. This is the planning problem of <a href="https://arxiv.org/abs/2603.19312">Maes et al. (2026)</a> with their settings: the cost is terminal, with nothing charged before step $H$, and it is minimized by CEM (<a href="https://doi.org/10.1023/A:1010091220143">Rubinstein, 1999</a>) with 300 samples per round, 30 elites and 10 rounds (30 rounds on Push-T).</p>
-<p>A plan is good only if three things hold. The rollout has to be accurate, so that $\hat z_H$ is close to the latent of the frame the table would really show. The search has to find a low cost in a 50-dimensional box. And a low cost has to mean a table near the goal, which nothing in training asked for. The prediction loss and SIGReg constrain how latents evolve and how they are distributed, and neither says how far apart the latents of two similar tables should be. A failed task can therefore come from the model, the search or the cost, and a success rate doesn't say which. The experiments below are set up to separate the three as far as closed-loop runs can, and <a href="08_what_does_it_know.html">lecture 08</a> measures the model and the cost directly.</p>
-<p>The 100 test tasks are pairs of states 25 steps apart in held-out play, kept if the block moved by more than 0.08 table widths in between. The goal image shows the gripper as well as the block, and the cost counts both. The first six tasks:</p>
+<p>This is a terminal cost, which means that nothing before step $H$ contributes to it. An action block $a_t$ holds the actions of 5 environment steps, so it has 10 dimensions. With $H = 5$ a plan covers 25 environment steps and has 50 dimensions.</p>
+<p>For a plan to work, three things have to hold. The rollout has to be accurate, so that $\hat z_H$ is close to the latent of the frame that the plan really leads to. The search has to find a low cost in a 50-dimensional box. And a low cost has to correspond to a state that is near the goal.</p>
+<p>Nothing in training enforces the last one. The prediction loss constrains how latents evolve and SIGReg constrains how they are distributed, but neither constrains how far apart the latents of two similar states are. So a failed task can come from the model, the search or the cost, and a success rate doesn't tell us which. We want to see how far closed-loop runs can separate the three.</p>
+<p>We'll use 100 test tasks. Each one is a pair of states taken 25 steps apart in held-out play, and I keep a pair only if the block moved by more than 0.08 table widths in between. The goal image shows the gripper as well as the block, so the cost counts both.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="p">;</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">".."</span><span class="p">)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -37,7 +38,8 @@
 
 <span class="n">start</span><span class="p">,</span> <span class="n">goal</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">goal_pairs</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>             <span class="c1"># 100 new tasks. In each, the block has to move.</span>
 <span class="n">viz</span><span class="o">.</span><span class="n">strip</span><span class="p">([</span><span class="n">world</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">start</span><span class="p">[:</span><span class="mi">6</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">128</span><span class="p">),</span> <span class="n">world</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">goal</span><span class="p">[:</span><span class="mi">6</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">128</span><span class="p">)],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"goal"</span><span class="p">])</span></code></pre></div><div class="out"><figure><img src="img/07-01.png" width="654" height="224" loading="lazy" alt="Figure produced by the code above"></figure></div></div>
-<div class="md"><h2 id="one-plan">One plan</h2><p>On a single task, the fourth above, the search can be followed round by round.</p>
+<div class="md"><p class="figcap">Start and goal frames of the first six tasks. The gripper is the small dark disc and the block is the red one.</p>
+<h2 id="cem-on-a-single-task">CEM on a single task</h2><p>Before measuring success rates, we can follow the search round by round on one task, which is the fourth of the six. The planning problem and the settings are the ones from the LeWM paper (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>). CEM (<a href="https://doi.org/10.1023/A:1010091220143">Rubinstein, 1999</a>) draws 300 samples per round, keeps 30 elites and runs for 10 rounds (the paper uses 30 rounds on Push-T).</p>
 <figure class="clip"><video src="video/07-latent-plan.mp4" poster="video/07-latent-plan.jpg" width="1920" height="1080" controls loop muted playsinline preload="none"></video><figcaption>Each candidate plan is drawn as the gripper path it would produce, with the 30 elites marked.</figcaption></figure>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">H</span> <span class="o">=</span> <span class="mi">5</span>                                                          <span class="c1"># 5 action blocks = 25 table steps, 50 numbers to choose</span>
@@ -75,13 +77,16 @@
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"squared latent distance to the goal: </span><span class="si">{</span><span class="p">((</span><span class="n">z0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">zg</span><span class="p">)</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> at the start, </span><span class="si">{</span><span class="n">c_plan</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> predicted for the end of the plan, </span><span class="si">{</span><span class="n">c_real</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> after executing it"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"block: </span><span class="si">{</span><span class="n">gap</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> table widths from its goal at the start, </span><span class="si">{</span><span class="n">gap</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> after the plan"</span><span class="p">)</span></code></pre></div><div class="out"><figure><img src="img/07-03.png" width="668" height="353" loading="lazy" alt="Figure produced by the code above"></figure><pre>squared latent distance to the goal: 109.0 at the start, 27.1 predicted for the end of the plan, 27.6 after executing it
 block: 0.195 table widths from its goal at the start, 0.074 after the plan</pre></div></div>
-<div class="md"><p>Ten rounds are not enough for the search to converge on this task: the mean cost of the elites falls from 86.0 in the first round to 31.4 in the tenth and is still falling. The plan returned, the mean of the last elites, is predicted to end at a squared distance of 27.1 from the goal latent, down from 109.0 at the start (two unrelated tables are about 123 apart, lecture 08). Executing its 25 actions on the table ends at 27.6. The strip makes the same comparison in images, with the rollout passed through the decoder of lecture 06, which exists only for display.</p>
-<p>On this task the model predicted the outcome of its own plan to within 0.5. The plan is the weaker part. It brings the block from 0.195 table widths from its goal to 0.074, short of the 0.05 that will count as solved.</p>
-<h2 id="success-rate-against-an-oracle">Success rate against an oracle</h2><p>The evaluation follows the paper's protocol. The goal is 25 steps of play away, the controller has 50 steps, and it executes all 25 steps of a plan before it plans again from the new frame, so there are two plans per task. A task counts as solved when the block ends within 0.05 table widths of its goal position. In the animation of the first eight tasks the goal is drawn faintly.</p>
+<div class="md"><p class="figcap">Real frames when the plan is executed, the predicted rollout, and the goal. The decoder that turns latents into images is only used for display.</p>
+<p>Ten rounds are not enough for the search to converge on this task. The mean cost of the elites falls from 86.0 in the first round to 31.4 in the tenth, and it is still falling.</p>
+<p>CEM returns the mean of the last elites as its plan. The squared distance to the goal latent is 109.0 at the start, and the model predicts that this plan brings it down to 27.1. (Two unrelated states are about 123 apart, which we measure in the <a href="08_what_does_it_know.html">next lecture</a>.) When we execute the 25 actions, the distance ends at 27.6.</p>
+<p>So on this task the model predicted the outcome of the plan to within 0.5, and the problem is that the search didn't find a good enough plan. It brings the block from 0.195 table widths away from its goal to 0.074, and we'll only count a task as solved below 0.05.</p>
+<h2 id="success-rate-against-an-oracle">Success rate against an oracle</h2><p>The evaluation follows the paper's protocol. The goal is 25 steps of play away and the controller has 50 steps. It executes all 25 steps of a plan before it plans again from the new frame, so there are two plans per task. A task counts as solved when the block ends within 0.05 table widths of its goal position.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">path</span> <span class="o">=</span> <span class="n">reach</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">goal</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
 <span class="n">viz</span><span class="o">.</span><span class="n">table_gif</span><span class="p">(</span><span class="n">path</span><span class="p">[:</span><span class="mi">8</span><span class="p">],</span> <span class="n">ghost</span><span class="o">=</span><span class="n">goal</span><span class="p">[:</span><span class="mi">8</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">130</span><span class="p">,</span> <span class="n">cols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span></code></pre></div><div class="out"><figure><img src="img/07-04.gif" width="544" height="272" loading="lazy" alt="Animation produced by the code above"></figure></div></div>
-<div class="md"><p>Two other controllers give the number a scale. One executes random actions. The other, the <strong>oracle</strong>, runs the same CEM with the simulator as its dynamics and the squared distance between true states, gripper and block together, as its cost. It has no model error, and its cost is the distance on the table by definition, so the tasks it fails are failed by the search.</p>
+<div class="md"><p class="figcap">LeWM on the first eight tasks, with the goal drawn faintly.</p>
+<p>To interpret the success rate we need two reference points. The first is a controller that executes random actions. The second is an <strong>oracle</strong>, which runs the same CEM with the simulator as its dynamics. Its cost is the squared distance between true states, counting the gripper and the block together. The oracle has no model error and its cost is the true distance by definition, so when it fails a task, the failure comes from the search.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">solved</span><span class="p">(</span><span class="n">path</span><span class="p">):</span> <span class="k">return</span> <span class="p">(</span><span class="n">block_error</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">goal</span><span class="p">)[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 
@@ -96,9 +101,10 @@ block: 0.195 table widths from its goal at the start, 0.074 after the plan</pre>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tasks solved: random actions </span><span class="si">{</span><span class="n">r_random</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, LeWM </span><span class="si">{</span><span class="n">r_lewm</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, oracle </span><span class="si">{</span><span class="n">r_true</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LeWM minus oracle on the same 100 tasks: </span><span class="si">{</span><span class="n">paired</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="n">path</span><span class="p">),</span><span class="w"> </span><span class="n">ok</span><span class="p">(</span><span class="n">oracle</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre></div><div class="out"><figure><img src="img/07-05.png" width="834" height="201" loading="lazy" alt="Figure produced by the code above"></figure><pre>tasks solved: random actions 0%, LeWM 70%, oracle 77%
 LeWM minus oracle on the same 100 tasks: -7 points, standard error 6 (12 tasks solved only by the first, 19 only by the second)</pre></div></div>
-<div class="md"><p>LeWM solves 70% of the tasks from an image of the goal, random actions solve none, and the oracle solves 77%. The two planners ran on the same 100 tasks, so they are compared task by task: LeWM solves 12 tasks that the oracle fails and the oracle 19 that LeWM fails, a difference of 7 points with a standard error of 6. One sample of 100 tasks doesn't resolve a gap of that size, and the last experiment of the lecture adds a second sample. The 23 points the oracle misses are far outside the noise.</p>
-<p>So at this goal distance most of the failures belong to the search, and what the model and the latent cost add is smaller. The 12 tasks that only LeWM solves are failures of the oracle's search and not of its model or its cost, which are exact. The search is hard for a reason specific to pushing: the block moves only while the gripper is in contact with it, and it moves along the line through the two centers, so a plan has to bring the gripper around to the far side of the block before any of its remaining actions affect the block at all. Of the random plans drawn in lecture 08, 45% move the block.</p>
-<h2 id="replanning-with-a-terminal-cost">Replanning with a terminal cost</h2><p>Lectures 02 and 03 gave a reason to replan often when the model is imperfect: every observation replaces the accumulated error of the rollout with the true state. Replanning after every action block is the receding-horizon model predictive control (MPC) of lecture 02: keep the 25-step horizon, execute only the first action block of each plan, and plan again from the new frame, ten times in the 50 steps. The part of a plan that was not executed is the initial mean of the next search.</p>
+<div class="md"><p>LeWM solves 70% of the tasks from an image of the goal, the oracle solves 77%, and random actions solve none. Since both planners ran on the same 100 tasks, we can compare them task by task. LeWM solves 12 tasks that the oracle fails, and the oracle solves 19 that LeWM fails. That is a difference of 7 points with a standard error of 6, so one sample of 100 tasks can't resolve it. We'll get a second sample when we vary the goal distance. The 23 points that the oracle misses are far outside the noise.</p>
+<p>So at this goal distance most of the failure rate comes from the search. The oracle fails 23% of the tasks with an exact model and an exact cost, and LeWM fails 30%. The 12 tasks that only LeWM solves are also search failures on the oracle's side, because the oracle's model and cost are exact.</p>
+<p>The search is hard for a reason that is specific to pushing. The block moves only while the gripper is in contact with it, and it moves along the line through the two centers. So a plan has to bring the gripper around to the far side of the block before any of its remaining actions affect the block at all. Of the random plans we draw in the <a href="08_what_does_it_know.html">next lecture</a>, only 45% move the block.</p>
+<h2 id="replanning-with-a-terminal-cost">Replanning with a terminal cost</h2><p>When the model is imperfect there is a good reason to replan often, because every new observation replaces the accumulated error of the rollout with the true state. The usual way to do this is receding-horizon model predictive control (MPC). We keep the 25-step horizon, execute only the first action block of each plan, and plan again from the new frame, which gives ten plans in the 50 steps. The part of a plan that wasn't executed becomes the initial mean of the next search.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">often</span> <span class="o">=</span> <span class="n">reach</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">goal</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">horizons</span><span class="o">=</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span><span class="p">,</span> <span class="n">execute</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"whole plans, twice:               </span><span class="si">{</span><span class="n">solved</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -106,12 +112,19 @@ LeWM minus oracle on the same 100 tasks: -7 points, standard error 6 (12 tasks s
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the same with the oracle:         </span><span class="si">{</span><span class="n">solved</span><span class="p">(</span><span class="n">reach</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">goal</span><span class="p">,</span><span class="w"> </span><span class="n">horizons</span><span class="o">=</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">execute</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="o">=</span><span class="s1">'oracle'</span><span class="p">))</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre></div><div class="out"><pre>whole plans, twice:               70%
 receding horizon, ten plans:      50%
 the same with the oracle:         77%</pre></div></div>
-<div class="md"><p>With five times as many observations LeWM solves 50% of the tasks, down from 70%. The same loop with the oracle still solves 77%, which seems to point at the model. The distances behind the two percentages point elsewhere.</p>
-<p>The explanation is in the cost. Each plan is asked for one thing, that the table be at the goal 25 steps after the plan starts. Where the table is before that is not charged. In lecture 02 it was: the pendulum's cost was a sum over the horizon, and a plan paid for every step it spent away from upright. Under a terminal cost all plans that arrive by step $H$ cost the same, whether they go directly, wait and then go, or take a detour and come back.</p>
-<p>At the first plan there is little of this freedom, because the goal is 25 steps of play away and the horizon is 25 steps. The second plan starts 5 steps later with the horizon still at 25, the third 10 steps later, and from then on every plan has more time than the remaining motion needs. Nothing in the cost favors arriving early.</p>
-<p>CEM starts each search with a standard deviation of 1 on every action and stops after ten rounds, and the plan it returns is the mean of 30 elites that were selected only by where they end. Motion that cancels within the horizon costs nothing, so the plan keeps some of it. Executing the whole plan executes the cancellation too. Executing only the first action block executes part of the needed motion together with motion that the rest of the plan would have canceled. The cancellation is never executed, because the next search returns a plan with surplus motion of its own.</p>
-<p>This account makes predictions that the success rate doesn't show. A controller that has reached the goal and is given a fresh 25-step horizon should leave the goal and return only when the horizon runs out. Under a receding horizon it should not converge: the table should hover at some distance from the goal while every plan, taken whole, would close that distance. Both should happen with the oracle as well, since the argument never used the model.</p>
-<p>The first prediction can be tested with the remedy. Keep replanning every 5 steps, but with a shrinking horizon: plan 25 steps ahead, then 20, 15, 10 and 5, so that every plan ends at step 25, and repeat for a second deadline at step 50. Each new plan then solves the tail of the problem the previous plan solved, and by the Bellman argument of lecture 02 the rest of the old plan is still optimal for it, so replanning only corrects for the model's error and for what the search missed. With a receding horizon each new plan solves a different problem, with a later deadline, and a terminal cost doesn't tie its first action block to the previous plan.</p>
+<div class="md"><p>LeWM now plans from five times as many observations, but it solves 50% of the tasks, down from 70%. The oracle in the same loop still solves 77%, which seems to point at the model. However, a success rate only counts which side of the 0.05 threshold the block ends on. When we look at the distances, the oracle's block also ends further from its goal than it did with whole plans.</p>
+<p>The explanation is in the cost. A plan is scored only on the state it reaches 25 steps after it starts, and the states before that don't enter the cost. This is different from the pendulum's cost, which was a sum over the horizon, so every step away from upright added to the cost of a plan. Under a terminal cost, all plans that arrive by step $H$ cost the same, whether they go directly, wait and then go, or take a detour and come back.</p>
+<p>The first plan has little of this freedom, because the goal is 25 steps of play away and the horizon is also 25 steps. The second plan starts 5 steps later with the horizon still at 25, and the third starts 10 steps later. From then on every plan has more time than the remaining motion needs, and nothing in the cost favors arriving early.</p>
+<p>CEM then adds motion that isn't needed. It starts each search with a standard deviation of 1 on every action and stops after ten rounds. The plan it returns is the mean of 30 elites, and those were selected only by where they end. Motion that cancels out within the horizon doesn't change the cost, so some of it stays in the plan.</p>
+<p>If we execute the whole plan, this surplus motion is canceled by the time the plan ends. If we execute only the first action block, we get part of the needed motion together with surplus motion that the rest of the plan would have canceled. That cancellation never happens, because the next search returns a plan with surplus motion of its own.</p>
+<p>If this explanation is right, it predicts two things that we can check in the trajectories:</p>
+<ul>
+<li>A controller that has reached the goal and is given a fresh 25-step horizon should leave the goal, and return only when the horizon runs out.</li>
+<li>Under a receding horizon the controller should not converge. It should hover at some distance from the goal, even though every one of its plans would close that distance if we executed all of it.</li>
+</ul>
+<p>Both should happen with the oracle as well, since the argument never used the model.</p>
+<h3 id="shrinking-the-horizon">Shrinking the horizon</h3><p>We can test the first prediction with a change that should also fix the problem. We still replan every 5 steps, but we plan 25 steps ahead, then 20, 15, 10 and 5, so that every plan ends at step 25. Then we repeat this for a second deadline at step 50.</p>
+<p>Each new plan now solves the tail of the problem that the previous plan solved. By <a href="02_planning.html">Bellman's argument</a>, the rest of an optimal plan is still optimal for that tail, so replanning only corrects for the model's error and for what the search missed. This isn't true of a receding horizon. There each new plan solves a different problem with a later deadline, and a terminal cost doesn't tie its first action block to the previous plan.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">shrink</span> <span class="o">=</span> <span class="n">reach</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">goal</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">horizons</span><span class="o">=</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="n">execute</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"shrinking horizon, ten plans:     </span><span class="si">{</span><span class="n">solved</span><span class="p">(</span><span class="n">shrink</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -119,7 +132,9 @@ the same with the oracle:         77%</pre></div></div>
 <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"whole plans"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"receding horizon"</span><span class="p">:</span> <span class="n">often</span><span class="p">,</span> <span class="s2">"shrinking horizon"</span><span class="p">:</span> <span class="n">shrink</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">block_error</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">goal</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">cpu</span><span class="p">(),</span> <span class="n">label</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"table step"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"distance of the block</span><span class="se">\n</span><span class="s2">to its goal (median)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">));</span> <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">));</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="out"><pre>shrinking horizon, ten plans:     76%</pre><figure><img src="img/07-06.png" width="885" height="306" loading="lazy" alt="Figure produced by the code above"></figure></div></div>
-<div class="md"><p>With a shrinking horizon LeWM solves 76%, and the block ends closer to its goal than under either of the other two schemes. Whether the gripper leaves the goal and returns, or hovers, shows in the positions from step 25 on, for LeWM and for the oracle under each scheme.</p>
+<div class="md"><p>With a shrinking horizon LeWM solves 76% of the tasks, and the block ends closer to its goal than under either of the other two schemes. The block's median final distance is 0.008, compared with 0.025 for whole plans. LeWM solves 6 tasks that whole plans fail and loses none, which is a paired difference of 6 points with a standard error of 2. So replanning is not harmful in itself.</p>
+<p>However, a shrinking horizon changes two things at once. It removes the surplus motion, and it also makes the last plan before each deadline a single action block, which is a 10-dimensional search over one application of the predictor. This run can't separate the two effects.</p>
+<h3 id="distance-to-the-goal-after-step-25">Distance to the goal after step 25</h3><p>To check the two predictions, we need to know where the gripper and the block are from step 25 on, for both planners under each scheme.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="c1"># Where the block and the gripper are from step 25 on, for LeWM and for the oracle under each scheme (medians over the 100 tasks).</span>
 <span class="n">runs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"LeWM, whole plans"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"LeWM, receding horizon"</span><span class="p">:</span> <span class="n">often</span><span class="p">,</span> <span class="s2">"LeWM, shrinking horizon"</span><span class="p">:</span> <span class="n">shrink</span><span class="p">,</span> <span class="s2">"oracle, whole plans"</span><span class="p">:</span> <span class="n">oracle</span><span class="p">}</span>
@@ -144,9 +159,75 @@ difference in tasks solved, on the same 100 tasks
   LeWM, shrinking horizon minus LeWM, whole plans: +6 points, standard error 2 (6 tasks solved only by the first, 0 only by the second)
   LeWM, receding horizon minus oracle, receding horizon (second run): -22 points, standard error 6 (9 tasks solved only by the first, 31 only by the second)
   oracle, receding horizon (second run) minus oracle, whole plans: -5 points, standard error 3 (3 tasks solved only by the first, 8 only by the second)</pre></div></div>
-<div class="md"><p>Both predictions hold, with LeWM and with the oracle. Under a shrinking horizon LeWM's median gripper and block are each 0.009 table widths from their goal positions at step 25. When the horizon is reset to 25 steps the gripper leaves. It is up to 0.106 away at the next four replans and back at 0.009 at step 50, while the block stays where it is. The oracle does the same (0.000, out to 0.059, back to 0.001), and so does the second plan of the whole-plan runs. Nothing has failed in any of these runs. The gripper leaves a goal it has reached because a cost on the last step of a 25-step plan doesn't determine the first five.</p>
-<p>Under the receding horizon the return never comes. From step 25 to step 50 LeWM's gripper stays between 0.102 and 0.134 from its goal position and the block between 0.049 and 0.061 from its own. The oracle's gripper stays between 0.068 and 0.098, and its block goes from 0.044 to 0.025.</p>
-<p>The account also says that each of these plans, taken whole, would have closed the distance. A fresh 25-step plan from the states the receding-horizon run had reached at step 25 tests that.</p>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th>Planner and scheme</th>
+  <th>Gripper, step 25</th>
+  <th>Gripper, steps 30 to 45</th>
+  <th>Gripper, step 50</th>
+  <th>Block, step 50</th>
+  <th>Solved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>LeWM, whole plans</td>
+  <td>0.030</td>
+  <td>0.072 to 0.104</td>
+  <td>0.020</td>
+  <td>0.025</td>
+  <td>70%</td>
+</tr>
+<tr>
+  <td>LeWM, receding</td>
+  <td>0.134</td>
+  <td>0.102 to 0.114</td>
+  <td>0.106</td>
+  <td>0.049</td>
+  <td>50%</td>
+</tr>
+<tr>
+  <td>LeWM, shrinking</td>
+  <td>0.009</td>
+  <td>0.065 to 0.106</td>
+  <td>0.009</td>
+  <td>0.008</td>
+  <td>76%</td>
+</tr>
+<tr>
+  <td>Oracle, whole plans</td>
+  <td>0.008</td>
+  <td>0.040 to 0.056</td>
+  <td>0.004</td>
+  <td>0.013</td>
+  <td>77%</td>
+</tr>
+<tr>
+  <td>Oracle, receding (second run)</td>
+  <td>0.098</td>
+  <td>0.068 to 0.080</td>
+  <td>0.070</td>
+  <td>0.025</td>
+  <td>72%</td>
+</tr>
+<tr>
+  <td>Oracle, shrinking</td>
+  <td>0.000</td>
+  <td>0.039 to 0.059</td>
+  <td>0.001</td>
+  <td>0.002</td>
+  <td>82%</td>
+</tr>
+</tbody>
+</table>
+<p>The distances are medians over the 100 tasks, in table widths from the goal position.</p>
+<p>Both predictions hold, with LeWM and with the oracle. Under a shrinking horizon the gripper is at its goal position at step 25. When the horizon is reset to 25 steps it leaves, and at step 50 it is back, while the block stays where it is. The same happens during the second plan of the whole-plan runs. This isn't a failure of the model or of the search. The gripper leaves a goal it has already reached because a cost on the last step of a 25-step plan doesn't determine the first five steps.</p>
+<p>Under the receding horizon the gripper doesn't come back. LeWM's gripper stays more than 0.1 table widths from its goal position all the way from step 25 to step 50, and the oracle's stays about 0.07 to 0.1 away.</p>
+<p>These distances also explain why the success rate dropped for LeWM and hardly moved for the oracle. Going from whole plans to a receding horizon makes both planners worse by a similar factor. The block's median final distance goes from 0.025 to 0.049 for LeWM, and from 0.013 to 0.025 for the oracle.</p>
+<p>What differs is where this leaves them relative to the threshold of 0.05. LeWM's median lands on it, so half of its tasks count as failed. The oracle's median is still well below it, so its success rate barely changes. It is 77% with whole plans, and 77% and 72% in two receding-horizon runs that differ only in their random samples.</p>
+<p>These runs don't tell us why LeWM's block ends further from its goal than the oracle's in every configuration. That gap comes from the model and the latent cost together, and a closed-loop run can't split it.</p>
+<p>The second prediction also says that each receding-horizon plan would have closed the distance if we had executed all of it. To test that, I take the states that LeWM's receding-horizon run had reached at step 25 and compute one more 25-step plan from each of them, once with LeWM and once with the oracle.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="c1"># One more 25-step plan from the states the receding-horizon run had reached at step 25.</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">wm.plan</span><span class="w"> </span><span class="kn">import</span> <span class="n">latent_cost</span><span class="p">,</span> <span class="n">oracle_cost</span>
@@ -169,8 +250,55 @@ a new plan with LeWM, executed in full: latent distance 1.12, block 0.015. After
    gripper path length over the plan 0.296; mean |action| in each of its 5 action blocks: 0.24 0.23 0.23 0.25 0.31
 a new plan with the oracle, executed in full: latent distance 0.29, block 0.008. After its first 5 steps: latent distance 17.2, block 0.047
    gripper path length over the plan 0.288; mean |action| in each of its 5 action blocks: 0.26 0.24 0.24 0.26 0.30</pre></div></div>
-<div class="md"><p>The plans themselves are good. At step 25 of the receding-horizon run the median squared latent distance to the goal is 24.5. A new LeWM plan from those states is predicted to end at 0.66 and, executed in full, ends at 1.12 with the block 0.015 from its goal. After its first 5 steps the table is still at 22.0 and the block at 0.055. The motion is spread evenly over the five action blocks, and the gripper travels 0.296 table widths to cover 0.134, where the first plan from the start traveled 0.478 to cover 0.365. The oracle's plans from the same states have the same shape: a path of 0.288, with the block at 0.008 after the whole plan and at 0.047 after its first 5 steps.</p>
-<p>If the terminal cost is the cause, a cost on every step should remove the hover. The last run changes the cost and nothing else: the oracle in the same receding-horizon loop, with the cost averaged over the states after each of the five action blocks.</p>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th>Median over the 100 tasks</th>
+  <th>LeWM's plan</th>
+  <th>Oracle's plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Squared latent distance to the goal, before the plan</td>
+  <td>24.5</td>
+  <td>24.5</td>
+</tr>
+<tr>
+  <td>Squared latent distance after the first 5 steps</td>
+  <td>22.0</td>
+  <td>17.2</td>
+</tr>
+<tr>
+  <td>Squared latent distance after the whole plan</td>
+  <td>1.12</td>
+  <td>0.29</td>
+</tr>
+<tr>
+  <td>Block distance to its goal, before the plan</td>
+  <td>0.061</td>
+  <td>0.061</td>
+</tr>
+<tr>
+  <td>Block distance after the first 5 steps</td>
+  <td>0.055</td>
+  <td>0.047</td>
+</tr>
+<tr>
+  <td>Block distance after the whole plan</td>
+  <td>0.015</td>
+  <td>0.008</td>
+</tr>
+<tr>
+  <td>Gripper path length</td>
+  <td>0.296</td>
+  <td>0.288</td>
+</tr>
+</tbody>
+</table>
+<p>The plans themselves are good. If we execute LeWM's plan in full, it closes almost all of the distance and ends at a squared latent distance of 1.12, compared with the 0.66 that the model predicted. But its first 5 steps, which are the only ones a receding horizon executes, barely change anything.</p>
+<p>The path lengths show the surplus motion. LeWM's gripper travels 0.296 table widths to cover a distance of 0.134, and the motion is spread evenly over the five action blocks. For comparison, the first plan from the start traveled 0.478 to cover 0.365. The oracle's plans from the same states have the same shape.</p>
+<h3 id="a-cost-on-every-step">A cost on every step</h3><p>If the terminal cost is the cause, a cost on every step should remove the hover. To test this I change only the cost. The oracle runs in the same receding-horizon loop, with its cost averaged over the states after each of the five action blocks.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="c1"># The oracle under a receding horizon, with its cost averaged over the states after each of the 5 action blocks.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">every_step_cost</span><span class="p">(</span><span class="n">s0</span><span class="p">,</span> <span class="n">sg</span><span class="p">):</span>
@@ -188,10 +316,9 @@ a new plan with the oracle, executed in full: latent distance 0.29, block 0.008.
 <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">(</span><span class="s2">"oracle, receding horizon, cost on every step"</span><span class="p">,</span> <span class="n">every</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"minus oracle, receding horizon (second run): </span><span class="si">{</span><span class="n">paired</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="n">every</span><span class="p">),</span><span class="w"> </span><span class="n">ok</span><span class="p">(</span><span class="n">runs</span><span class="p">[</span><span class="s1">'oracle, receding horizon (second run)'</span><span class="p">]))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre></div><div class="out"><pre>oracle, receding horizon, cost on every step   block 0.014 0.014 0.014 0.014 0.014 0.014   gripper 0.006 0.006 0.006 0.006 0.005 0.007   63%
 minus oracle, receding horizon (second run): -9 points, standard error 5 (8 tasks solved only by the first, 17 only by the second)</pre></div></div>
-<div class="md"><p>The hover is gone: the gripper is within 0.007 of its goal position from step 25 on, and the block stays at 0.014. This loop solves fewer tasks than the oracle with the terminal cost, 63% against 72%, a paired difference of 9 points with a standard error of 5. A cost on every step also charges the detour that takes the gripper behind the block, which probably accounts for it. I did not test that. Exercise 2 is the same cost for LeWM.</p>
-<p>The distances also say how to read the two success rates. Replanning under a receding horizon degrades both planners by a similar factor: the median final distance of the block goes from 0.025 to 0.049 for LeWM, and from 0.013 to 0.025 for the oracle. The threshold for solved is 0.05. The oracle's median stays on the solved side, and its success rate barely moves: 77% with whole plans, and 77% and 72% in two receding-horizon runs that differ only in their random samples. LeWM's median lands on the threshold, and half of its tasks count as failed. What the runs don't establish is why LeWM's block ends further from its goal than the oracle's in every configuration. That gap is the model and the latent cost together, and a closed-loop run can't split it.</p>
-<p>A shrinking horizon removes the surplus, and it does a second thing that this run doesn't separate from the first: the last plan before each deadline is a single action block, a 10-dimensional search over one application of the predictor. What the run does show is that replanning is not harmful in itself. LeWM's median final block distance is 0.008 with a shrinking horizon against 0.025 with whole plans, and it solves 6 tasks that whole plans fail and loses none (76% against 70%, a paired difference of 6 points with a standard error of 2).</p>
-<h2 id="goal-distance">Goal distance</h2><p>The 25-step goals match the paper's evaluation. The last experiment moves the goal to 10, 25 and 50 steps of play away, with the horizon equal to the goal distance and two whole plans per task as before.</p>
+<div class="md"><p>The hover is gone. The gripper is within 0.007 of its goal position from step 25 on, and the block stays at 0.014.</p>
+<p>However, this loop solves fewer tasks than the oracle with the terminal cost. It solves 63% compared with 72%, a paired difference of 9 points with a standard error of 5. A cost on every step also penalizes the detour that takes the gripper behind the block, which is probably the reason, but I did not test that. Exercise 2 is the same cost for LeWM.</p>
+<h2 id="goal-distance-and-planning-horizon">Goal distance and planning horizon</h2><p>The 25-step goals match the paper's evaluation. To see what happens at other distances, we move the goal to 10, 25 and 50 steps of play away. The horizon is equal to the goal distance, and the controller again executes two whole plans per task.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">S</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">world</span><span class="o">.</span><span class="n">play_data</span><span class="p">(</span><span class="mi">3000</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">31</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">task_set</span><span class="p">(</span><span class="n">ahead</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
@@ -222,10 +349,50 @@ LeWM minus oracle on the same tasks
   goal 50 steps away: -25 points, standard error 5 (5 tasks solved only by the first, 30 only by the second)
 the two samples of 25-step tasks: LeWM 70% and 58% (standard error of the difference 7 points), oracle 77% and 69% (6 points)
 median distance the block has to move: 0.232 in the first sample, 0.226 in the second</pre></div></div>
-<div class="md"><p>Both planners solve fewer tasks as the goal moves away, the oracle included. The tasks are a new sample of 100 for each distance, so the 25-step row, 58% and 69%, is a second estimate of the 70% and 77% above. The two estimates differ by 12 and 8 points, where the standard error of a difference between two independent samples of 100 tasks is 7 and 6 points. The block has to move as far in one sample as in the other (a median of 0.232 table widths against 0.226), so I read the difference as sampling variation.</p>
-<p>The oracle's column isolates the search. With exact dynamics and the true cost it solves 100%, 69% and 61%. A 50-step plan has 100 dimensions, and CEM gets the same 3,000 samples for it that it got for 20 dimensions at 10 steps. Maes et al. state in their appendix that CEM suffers from the curse of dimensionality in large action spaces.</p>
-<p>On the same tasks LeWM solves 5, 11 and 25 points fewer than the oracle, with standard errors of 2, 5 and 5 points. The 11 points at 25 steps agree with the 7 of the first sample, and together the two samples put that gap at about 9 points with a standard error of 4. The gap grows with the horizon, as it would if rollout error were the cause: a 50-step plan is ten applications of the predictor, each to the output of the one before, and lecture 06 found the error already growing faster than linearly over five. This experiment can't separate the model's share from the cost's, though, because the latent cost could also rank distant end states worse than near ones. Lecture 08 finds that it does.</p>
-<p>A better predictor could recover at most those 25 points at 50 steps. The other 39 are lost by the search with a perfect model. Maes et al. list the restriction to short planning horizons as a limitation of LeWM, give the accumulation of prediction error in autoregressive rollouts as the reason to keep horizons short, and propose hierarchical world models for longer ones.</p>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th>Goal distance (steps)</th>
+  <th>Plan dimensions</th>
+  <th>LeWM</th>
+  <th>Oracle</th>
+  <th>LeWM minus oracle (points)</th>
+  <th>Standard error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>10</td>
+  <td>20</td>
+  <td>95%</td>
+  <td>100%</td>
+  <td>$-5$</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td>50</td>
+  <td>58%</td>
+  <td>69%</td>
+  <td>$-11$</td>
+  <td>5</td>
+</tr>
+<tr>
+  <td>50</td>
+  <td>100</td>
+  <td>36%</td>
+  <td>61%</td>
+  <td>$-25$</td>
+  <td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Both planners solve fewer tasks as the goal moves away, including the oracle.</p>
+<p>Each distance uses a new sample of 100 tasks, so the 25-step row is a second estimate of the 70% and 77% we measured earlier. The new estimates are lower by 12 and 8 points, and the standard error of a difference between two independent samples of 100 tasks is 7 and 6 points. The block has to move about as far in both samples (a median of 0.232 table widths in the first and 0.226 in the second), so I read the difference as sampling variation.</p>
+<p>The oracle's column isolates the search, because its dynamics and its cost are exact. A 50-step plan has 100 dimensions, and CEM gets the same 3,000 samples for it that it gets for the 20 dimensions of a 10-step plan. Maes et al. state in their appendix that CEM suffers from the curse of dimensionality in large action spaces.</p>
+<p>The last two columns are what the model and the latent cost add. At 25 steps the gap of 11 points agrees with the 7 points of the first sample, and together the two samples put it at about 9 points with a standard error of 4. The gap grows with the horizon, which is what we would expect if rollout error were the cause. A 50-step plan applies the predictor ten times, each time to its own previous output, and when we trained LeWM the rollout error already grew faster than linearly over five applications.</p>
+<p>However, this experiment can't separate the model's share from the cost's. The latent cost could also be less reliable at ranking end states that are far from the goal than ones that are near it. This does turn out to be the case when we <a href="08_what_does_it_know.html">measure the model and the cost separately</a>.</p>
+<p>So at 50 steps, a better predictor could recover at most 25 points. The oracle fails the other 39% of the tasks with a perfect model, because of the search. Maes et al. list the restriction to short planning horizons as a limitation of LeWM. The reason they give for keeping horizons short is that prediction error accumulates in autoregressive rollouts, and they propose hierarchical world models for longer ones.</p>
 <h2 id="exercises">Exercises</h2><p><strong>1.</strong> Write the cost.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">latent_score</span><span class="p">(</span><span class="n">z_end</span><span class="p">,</span> <span class="n">z_goal</span><span class="p">):</span>
@@ -233,7 +400,7 @@ median distance the block has to move: 0.232 in the first sample, 0.226 in the s
     <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
 <span class="n">check</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">"latent score"</span><span class="p">,</span> <span class="n">latent_score</span><span class="p">,</span> <span class="p">[((</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]]]),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]])),</span> <span class="p">[[</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]])])</span></code></pre></div><div class="out"><pre>[ ] latent score: not written yet. Replace `raise NotImplementedError` and run again.</pre></div></div>
-<div class="md"><p><strong>2.</strong> Remove the surplus the other way. Write a cost that averages the squared distance to the goal over all the predicted steps, so that a plan is charged for every step it spends away from the goal. <code>z</code> now has an extra time axis.</p>
+<div class="md"><p><strong>2.</strong> Remove the surplus motion the other way. Write a cost that averages the squared distance to the goal over all the predicted steps, so that every step spent away from the goal adds to the cost of a plan. <code>z</code> now has an extra time axis.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">early_bird_score</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">z_goal</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""z (B, N, H, D): all predicted steps. Return (B, N): average squared distance over the H steps."""</span>
@@ -249,8 +416,8 @@ median distance the block has to move: 0.232 in the first sample, 0.226 in the s
 
 <ol>
 <li><code>return ((z_end - z_goal[:, None]) ** 2).sum(-1)</code></li>
-<li><code>return ((z - z_goal[:, None, None]) ** 2).sum(-1).mean(-1)</code>. This is the cost of the last run of the replanning section, computed on predicted latents.</li>
-<li>An impossible goal image still has a latent, and the cost is defined for it, so the planner minimizes the distance to a latent that no state of the table produces. Nothing in the cost distinguishes a reachable goal from an unreachable one.</details>
+<li><code>return ((z - z_goal[:, None, None]) ** 2).sum(-1).mean(-1)</code>. This is the cost we gave the oracle in &quot;A cost on every step&quot;, computed on predicted latents.</li>
+<li>An impossible goal image still has a latent, and the cost is defined for it. So the planner minimizes the distance to a latent that no state of the tabletop produces. Nothing in the cost distinguishes a reachable goal from an unreachable one.</details>
 
 </li>
 </ol>
@@ -259,7 +426,7 @@ median distance the block has to move: 0.232 in the first sample, 0.226 in the s
 <li>Reuven Rubinstein. The Cross-Entropy Method for Combinatorial and Continuous Optimization. Methodology and Computing in Applied Probability 1, 1999. <a href="https://doi.org/10.1023/A:1010091220143">doi:10.1023/A:1010091220143</a></li>
 </ul>
 </div>
-<nav class="pager" aria-label="Previous and next lecture"><a class="prev" href="06_lewm_from_scratch.html"><span>Previous</span><b>LeWM</b></a><a class="next" href="08_what_does_it_know.html"><span>Next</span><b>Probing the world model</b></a></nav>
+<nav class="pager" aria-label="Previous and next lecture"><a class="prev" href="06_lewm_from_scratch.html"><span>Previous</span><b>LeWM from scratch</b></a><a class="next" href="08_what_does_it_know.html"><span>Next</span><b>Probing the world model</b></a></nav>
 </main>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>

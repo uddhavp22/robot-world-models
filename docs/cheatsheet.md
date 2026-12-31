@@ -36,7 +36,7 @@ The formulas and terms from the series, each with the lecture where it is built.
 
 **Closed loop / open loop.** Computing each action from the latest observation, versus executing a sequence fixed in advance (00, 01).
 
-**Collapse.** The latents lose their variance, to a point or to a few directions (dimensional collapse), and the prediction loss goes to zero without a predictor that beats the forecast of no change (04, 05).
+**Collapse.** The latents lose their variance, to a point or to a few directions (dimensional collapse), and the prediction loss goes to zero without a predictor that beats the persistence baseline (04, 05).
 
 **Compounding error.** Small policy errors lead to states the policy never saw, where its errors are bigger (09).
 
@@ -45,8 +45,6 @@ The formulas and terms from the series, each with the lecture where it is built.
 **Dynamics model.** A function that gives the next state from the current state and action (01, 03).
 
 **Encoder.** The network that maps an image to a latent (04, 06).
-
-**Forecast of no change.** The persistence baseline $\hat z_{t+1} = z_t$ that a predictor has to beat (04, 06).
 
 **Horizon.** How far ahead a planner looks (02, 07).
 
@@ -63,6 +61,8 @@ The formulas and terms from the series, each with the lecture where it is built.
 **Null expectation.** The value of the SIGReg statistic for a batch drawn from the target, about 1.06 (05).
 
 **Oracle.** A planner given the true physics and the true positions, used as a reference (07).
+
+**Persistence baseline.** The forecast $\hat z_{t+1} = z_t$ that nothing changes, which a predictor has to beat. The code and plots label it "no change" (04, 06).
 
 **Policy.** A map from observations to actions (00).
 

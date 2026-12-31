@@ -27,7 +27,7 @@ In VS Code, open the folder and choose `.venv` as the kernel.
 | [04 JEPA and representation collapse](notebooks/04_from_pixels.ipynb) | pixel loss, prediction in latent space, collapse | 2 |
 | [05 SIGReg](notebooks/05_sigreg.ipynb) | the Epps-Pulley statistic and random projections | 1 |
 | **LeWM** | | |
-| [06 LeWM: design and training](notebooks/06_lewm_from_scratch.ipynb) | frame skip, projector, action conditioning, step-wise SIGReg, and a small LeWM trained | 1 |
+| [06 LeWM from scratch](notebooks/06_lewm_from_scratch.ipynb) | frame skip, projector, action conditioning, step-wise SIGReg, and a small LeWM trained | 1 |
 | [07 Planning in latent space](notebooks/07_planning_with_lewm.ipynb) | reaching a goal image with CEM on LeWM's rollouts | 4 |
 | [08 Probing the world model](notebooks/08_what_does_it_know.ipynb) | linear probes, surprise, temporal straightening, reliability of the cost | 2 |
 | **VLAs** | | |

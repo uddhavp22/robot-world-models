@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>12 World model vs. VLA | Robot world models</title>
-<meta name="description" content="The series has built two kinds of controller for the same table. The VLA of [lecture 11](11_tiny_vla.ipynb) samples an action chunk from p(A mid o), a distribution fit to demonstrations in which the o">
+<meta name="description" content="We now have two kinds of controller for the same robot. The VLA samples an action chunk from p(A mid o), a distribution fit to demonstrations, and its observation o includes an instruction ell. The pl">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' fill='%23f4f2ee'/%3E%3Ccircle cx='11' cy='20' r='6.5' fill='%23ec4647'/%3E%3Ccircle cx='21.5' cy='11' r='4.6' fill='%23292b33'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -15,13 +15,14 @@
 <nav class="side" aria-label="Lectures">
 <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#f4f2ee"/><circle cx="11" cy="20" r="6.5" fill="#ec4647"/><circle cx="21.5" cy="11" r="4.6" fill="#292b33"/></svg>Robot world models</a>
 <button class="menu-btn" type="button" aria-expanded="false">All lectures</button>
-<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The control loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>JEPA and representation collapse</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>Probing the world model</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Imitation learning</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html" aria-current="page"><span class="n">12</span>World model vs. VLA</a><ul class="sections"><li><a href="#a-cost-for-an-instruction">A cost for an instruction</a></li><li><a href="#three-controllers">Three controllers</a></li><li><a href="#demonstrated-instructions">Demonstrated instructions</a></li><li><a href="#held-out-instructions">Held-out instructions</a></li><li><a href="#a-constraint-added-at-decision-time">A constraint added at decision time</a></li><li><a href="#computation-per-decision">Computation per decision</a></li><li><a href="#what-the-comparison-shows">What the comparison shows</a></li><li><a href="#projects">Projects</a></li><li><a href="#references">References</a></li></ul></li></ul><ul class="more"><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
+<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The control loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>JEPA and representation collapse</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM from scratch</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>Probing the world model</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Imitation learning</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html" aria-current="page"><span class="n">12</span>World model vs. VLA</a><ul class="sections"><li><a href="#the-dynamics-model">The dynamics model</a></li><li><a href="#a-value-function-for-instructions">A value function for instructions</a></li><li><a href="#three-controllers">Three controllers</a></li><li><a href="#demonstrated-instructions">Demonstrated instructions</a></li><li><a href="#held-out-instructions">Held-out instructions</a></li><li><a href="#constraints-introduced-at-inference-time">Constraints introduced at inference time</a></li><li><a href="#computation-per-decision">Computation per decision</a></li><li><a href="#comparison-and-limitations">Comparison and limitations</a></li><li><a href="#projects">Projects</a></li><li><a href="#references">References</a></li></ul></li></ul><ul class="more"><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
 </nav>
 <main class="main" id="content">
 <header><p class="where"><span class="disc blue"></span>VLAs, lecture 12</p><h1>World model vs. VLA</h1><p class="meta">Runs in about 8 minutes. To do the exercises, <a href="notebooks/12_world_model_vs_vla.ipynb" download>download this notebook</a> or <a href="https://github.com/uddhavp22/robot-world-models">get the whole course</a>.</p></header>
-<div class="md"><p>The series has built two kinds of controller for the same table. The VLA of <a href="11_tiny_vla.html">lecture 11</a> samples an action chunk from $p(A \mid o)$, a distribution fit to demonstrations in which the observation $o$ includes an instruction $\ell$. The planner of <a href="07_planning_with_lewm.html">lecture 07</a> searches for the action sequence whose rollout in LeWM has the lowest cost. The two differ in where the task is specified. For the VLA it is specified by the demonstrations: &quot;push the green block left&quot; means whatever the demonstrations with that instruction did. For the planner it is a cost on predicted latents, and the dynamics model next to it was trained on play, which contains no task.</p>
-<p>Several of the other differences follow from this one: the data each controller needs, what has to be supplied when the task changes, and the way each fails. In this lecture I measure them, and the computation per decision, on the three-block table of lecture 11, with instructions as the task, for the VLA, for a planner, and for a combination in which the world model selects among chunks sampled from the VLA.</p>
-<p>The dynamics model is a LeWM trained on play with three blocks by the code of <a href="06_lewm_from_scratch.html">lecture 06</a> (<code>uv run python -m wm.train lewm3</code>). Below is one of its 25-step rollouts, decoded, on a play episode chosen for a long push.</p>
+<div class="md"><p>We now have two kinds of controller for the same robot. The <a href="11_tiny_vla.html">VLA</a> samples an action chunk from $p(A \mid o)$, a distribution fit to demonstrations, and its observation $o$ includes an instruction $\ell$. The <a href="07_planning_with_lewm.html">planner</a> searches for the action sequence whose rollout in LeWM has the lowest cost.</p>
+<p>The two differ in where the task is specified. For the VLA, the demonstrations specify it: &quot;push the green block left&quot; means whatever the demonstrations with that instruction did. For the planner, the task is a cost on predicted latents. Its dynamics model is trained on play, which contains no task at all. This difference affects what data each controller needs, what we have to supply when the task changes, and how each one fails.</p>
+<p>We'll compare three controllers on the same three-block environment. The first is a VLA, the second is a planner using LeWM, and the third uses LeWM to evaluate candidate actions sampled from the VLA. We'll compare their success rates on instructions that were demonstrated and on instructions that were held out of training. Then we'll add a constraint that is only introduced at inference time, and finally we'll look at the computation each decision takes.</p>
+<h2 id="the-dynamics-model">The dynamics model</h2><p>The dynamics model is a LeWM trained on play with three blocks, using the same <a href="06_lewm_from_scratch.html">training code</a> as the one-block model (<code>uv run python -m wm.train lewm3</code>). To see what it predicts, I picked a play episode with a long push and decoded a 25-step rollout.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="p">;</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">".."</span><span class="p">)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -36,13 +37,17 @@
 <span class="n">S</span><span class="p">,</span> <span class="n">A</span> <span class="o">=</span> <span class="n">world</span><span class="o">.</span><span class="n">play_data</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">4242</span><span class="p">);</span> <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">S</span><span class="p">[:,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">2</span><span class="p">:]</span> <span class="o">-</span> <span class="n">S</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">:])</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">4</span><span class="p">]</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span> <span class="n">dream</span> <span class="o">=</span> <span class="n">decoder</span><span class="p">(</span><span class="n">dreamer</span><span class="o">.</span><span class="n">imagine</span><span class="p">(</span><span class="n">dreamer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">world</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">S</span><span class="p">[</span><span class="n">k</span><span class="p">:</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">))),</span> <span class="n">A</span><span class="p">[</span><span class="n">k</span><span class="p">:</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="mi">25</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">viz</span><span class="o">.</span><span class="n">strip</span><span class="p">([</span><span class="n">world</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">S</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="mi">26</span><span class="p">:</span><span class="mi">5</span><span class="p">]),</span> <span class="n">dream</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"real"</span><span class="p">,</span> <span class="s2">"rollout"</span><span class="p">],</span> <span class="n">titles</span><span class="o">=</span><span class="p">[</span><span class="s2">"start"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"+</span><span class="si">{</span><span class="mi">5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)])</span></code></pre></div><div class="out"><figure><img src="img/12-01.png" width="668" height="243" loading="lazy" alt="Figure produced by the code above"></figure></div></div>
-<div class="md"><p>The rollout follows the gripper and keeps the two blocks that are not touched. It loses the block that is pushed, whose image fades near its starting position while the real block travels to the left edge. Three blocks in a 64-dimensional latent are predicted less accurately than the single block of lecture 06 (the error is measured in the audit below), and the size of that error determines several of the results.</p>
-<h2 id="a-cost-for-an-instruction">A cost for an instruction</h2><p>In lecture 07 the task was a goal image, and the cost was the squared distance between the predicted latent and the latent of that image. The LeWM paper plans with that cost only (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>). An instruction has no latent, because LeWM has no text input, so the cost has to be a new function $V(z, \ell)$ of a latent and an instruction that is small when the table is close to what $\ell$ asks for. The construction below is this notebook's and not part of LeWM.</p>
-<p>The demonstrations contain a target for such a function. If the expert finishes a demonstration at step $T$, then at step $t$ it needed $T - t$ more steps, and a network can be regressed onto that number:</p>
+<div class="md"><p class="figcap">A decoded 25-step rollout on a play episode with a long push, with the real frames above it.</p>
+<p>The rollout follows the gripper, although the decoded gripper is blurred, and the two blocks that aren't touched stay in place. However, it loses the block that is pushed. The image of that block fades near its starting position, while the real block travels to the left edge.</p>
+<p>With three blocks in a 64-dimensional latent, the predictions are less accurate than they were with a single block, and several of the results depend on the size of this error.</p>
+<h2 id="a-value-function-for-instructions">A value function for instructions</h2><p>So far the planner's task has been a goal image, and its cost was the squared distance between the predicted latent and the latent of that image. This is the only cost the LeWM paper plans with (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>). An instruction has no latent, because LeWM has no text input. So we need a new cost, a function $V(z, \ell)$ of a latent and an instruction that is small when the environment is close to completing $\ell$. The construction I use for this is specific to this notebook and is not part of LeWM.</p>
+<p>The demonstrations give us a training target. If the expert finishes a demonstration at step $T$, then at step $t$ it needed $T - t$ more steps, so we can train a network to predict that number:</p>
 <p>$$V(z_t, \ell) \approx T - t .$$</p>
-<p>Regression with a squared loss returns the conditional mean (<a href="10_flow_matching.html">lecture 10</a>), so $V(z, \ell)$ estimates the expected number of steps the expert needs from a table with latent $z$ under the instruction $\ell$. (The code uses the Huber loss, which is quadratic for errors below 10 steps.) If every step before completion costs 1, this is the expert's expected cost from $z$ onward, which makes $V$ a <strong>value function</strong> as in <a href="02_planning.html">lecture 02</a>. The value function there belonged to the optimal controller and was computed from a known model by the Riccati recursion. This one belongs to the expert's policy and is estimated from sampled runs of it.</p>
-<p>The network is an MLP whose input is $z$ and the embedded words of the instruction. I fit it on LeWM's latents of 6,000 demonstrations of the 13 instructions the VLA was trained on, so the two instructions held out in lecture 11 are held out here as well.</p>
-<p>This choice of cost changes what is being compared. The planner below has its dynamics from play, but its cost is fit to the same kind of data as the VLA, and the two differ in what is regressed, a number of remaining steps or a chunk of actions. A planner needs no demonstrations only when its cost can be written down without them, as the distance to a goal image can. No controller in this lecture is of that kind: the goal-image planner of lecture 07 is not run on three blocks, and the section on constraints adds a written term to the learned cost.</p>
+<p>Regression with a squared loss returns the <a href="10_flow_matching.html">conditional mean</a>, so $V(z, \ell)$ estimates the expected number of steps the expert needs from a state with latent $z$ under the instruction $\ell$.</p>
+<p>If every step before completion costs 1, this is the expert's expected cost from $z$ onward, which makes $V$ a <a href="02_planning.html"><strong>value function</strong></a>. It differs from the one we computed with the Riccati recursion. That was the value function of the optimal controller, and we computed it from a known model. This one is the value function of the expert's policy, and we estimate it from sampled runs of that policy.</p>
+<p>The network is an MLP whose input is $z$ and the embedded words of the instruction. (The code uses the Huber loss, which is quadratic for errors below 10 steps.) I fit it on LeWM's latents of 6,000 demonstrations. They cover the 13 instructions the VLA was trained on, so the two instructions held out from the VLA are held out here as well.</p>
+<p>This choice of cost changes what we are comparing. Our planner gets its dynamics from play, but its cost is fit to the same kind of data as the VLA. The two differ in what they predict from the demonstrations: the value function predicts the number of remaining steps, and the VLA predicts a chunk of actions.</p>
+<p>A planner can do without demonstrations if its cost can be written down without them, and the distance to a goal image is one such cost. However, every controller here that scores rollouts uses the learned cost, including the one with the added constraint. I did not run the goal-image planner on three blocks.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Judge</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mi">256</span><span class="p">):</span>
@@ -81,17 +86,20 @@
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  mean absolute error </span><span class="si">{</span><span class="p">(</span><span class="n">guess</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">truth</span><span class="p">)[</span><span class="n">busy</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> steps before the expert has finished, </span><span class="si">{</span><span class="n">guess</span><span class="p">[</span><span class="o">~</span><span class="n">busy</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> steps predicted after it has, correlation with the true number </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">guess</span><span class="o">.</span><span class="n">flatten</span><span class="p">(),</span><span class="w"> </span><span class="n">truth</span><span class="o">.</span><span class="n">flatten</span><span class="p">()]))[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">value_error</span><span class="p">(</span><span class="n">shown</span><span class="p">,</span> <span class="mi">51</span><span class="p">,</span> <span class="s2">"13 instructions"</span><span class="p">)</span></code></pre></div><div class="out"><figure><img src="img/12-02.png" width="852" height="320" loading="lazy" alt="Figure produced by the code above"></figure><pre>300 new demonstrations of the 13 instructions, in which the expert needs 6 to 44 steps (10th and 90th percentile):
   mean absolute error 3.9 steps before the expert has finished, 0.2 steps predicted after it has, correlation with the true number 0.95</pre></div></div>
-<div class="md"><p>The fit carries over to new demonstrations: on 300 of them (the three in the figure were used for the fit) the mean absolute error is 3.9 steps and the correlation with the true number is 0.95. That is small next to the 6 to 44 steps the expert needs. Whether it is small next to the differences among candidate chunks for one table, which are a few steps, is what the audit below measures.</p>
-<h2 id="three-controllers">Three controllers</h2><p>The controllers differ in the set of action sequences they choose from, and two of them choose by the same score. For a sequence of $H$ action blocks (an action block is 5 table steps, as in lecture 06), let $\hat z_1, \dots, \hat z_H$ be LeWM's rollout from the current image, and define</p>
+<div class="md"><p class="figcap">Predicted and true steps left on three of the demonstrations used for the fit.</p>
+<p>The fit carries over to new demonstrations. On 300 of them, the mean absolute error is 3.9 steps and the correlation with the true number is 0.95. This error is small compared with the 6 to 44 steps the expert needs. However, the candidate chunks for one state only differ by a few steps, so we still have to check whether the scores are accurate enough to rank those.</p>
+<h2 id="three-controllers">Three controllers</h2><p>The controllers differ in which action sequences they choose from, and two of them choose with the same score. Take a sequence of $H$ action blocks, where an action block is 5 steps in the environment, and let $\hat z_1, \dots, \hat z_H$ be LeWM's rollout from the current image. We define the score as</p>
 <p>$$S(a_{1:H}) = \frac{1}{H} \sum_{h=1}^{H} V(\hat z_h, \ell) .$$</p>
-<p>The score averages over the rollout because a cost on the last latent alone gives no credit for arriving early (lecture 07).</p>
-<p>The planner is the planner of lecture 07 with $S$ as its cost and a smaller search: CEM minimizes $S$ over all sequences of $H = 4$ action blocks, which are 40 numbers in $[-1, 1]$, with 5 rounds of 200 samples where lecture 07 used 10 rounds of 300. The first action block is executed and the plan is recomputed.</p>
-<p>The VLA alone uses no score. It samples one chunk of 16 actions and executes the first 10 before it samples again, where lecture 11 executed 8. I run two checkpoints, the first run of lecture 11, which often comes to rest with the block just short of the line, and the second. They are the first VLA and the second VLA below.</p>
-<p>The third controller samples $N = 32$ chunks from the VLA for the current observation, each from its own noise, computes $S$ for the first 15 actions of each ($H = 3$), and executes the first 10 actions of the chunk with the lowest score. I'll call this <strong>reranking</strong>. It uses the three trained networks as they are. (In the code the value function is <code>Judge</code>, the score <code>verdict</code>, and the three controllers are <code>dreaming</code>, <code>reflex</code> and <code>both</code>.)</p>
-<p>The three are one family: the VLA alone is reranking with $N = 1$, and the planner is what reranking becomes when the candidates are no longer restricted to samples of the policy. A flow matching sampler returns one draw from $p(A \mid o)$, determined by the noise (lecture 10), and nothing in it ranks one sample above another. $V$ ranks states, but a chunk of actions is not a state. LeWM maps a chunk to the latents it leads to. In return the VLA restricts the candidates to chunks like the expert's. $V$ then gets latents like those it was fit to, and the search has no freedom to look for action sequences that the dynamics model mispredicts.</p>
-<p>Selection among samples has two limits. It cannot repair an error that all the samples share. And it removes an error that occurs in some of them only as far as the score separates those from the rest, which requires rollouts that are accurate on the scale of the differences among the 32 candidates, a stricter requirement than accuracy on the scale of the differences among tables. Both limits appear in the results.</p>
-<p>Reranking a policy's samples by a learned value function and planning in a latent model with a learned value function both have precedents at larger scale. V-GPS reranks the action samples of generalist robot policies according to a value function learned by offline reinforcement learning, leaving the policy unchanged (<a href="https://arxiv.org/abs/2410.13816">Nakamoto et al., 2024</a>). TD-MPC plans over a short horizon in a learned latent dynamics model and adds a learned value function for the return beyond the horizon (<a href="https://arxiv.org/abs/2203.04955">Hansen, Wang and Su, 2022</a>).</p>
-<figure class="clip"><video src="video/12-judge.mp4" poster="video/12-judge.jpg" width="1920" height="1080" controls loop muted playsinline preload="none"></video><figcaption>One decision of the reranking controller with the first VLA, on a table where the VLA alone stops 0.05 short of the line.</figcaption></figure>
+<p>We average over the rollout because a cost on the last latent alone doesn't distinguish a plan that finishes early from one that finishes at the end.</p>
+<p><strong>The VLA alone</strong> uses no score. It samples a chunk of 16 actions, executes the first 10 and samples again. I run two checkpoints. The first VLA is the training run that often froze with the block just short of the line, and the second VLA is the later run that froze much less often.</p>
+<p><strong>The planner</strong> uses CEM to minimize $S$ over all sequences of $H = 4$ action blocks, which means searching over 40 action components in $[-1, 1]$. I use 5 rounds of 200 samples, which is a smaller search than the 10 rounds of 300 we used for goal images. The planner executes the first action block and then plans again.</p>
+<p><strong>Reranking</strong> combines the two. It samples $N = 32$ chunks from the VLA for the current observation, each from its own noise, and computes $S$ for the first 15 actions of each ($H = 3$). Then it executes the first 10 actions of the chunk with the lowest score. None of the three trained networks is changed. (In the code the value function is <code>Judge</code>, the score is <code>verdict</code>, and the VLA alone, the planner and reranking are <code>reflex</code>, <code>dreaming</code> and <code>both</code>.)</p>
+<p>The three controllers are closely related. The VLA alone is reranking with $N = 1$. Without the restriction to samples from the policy, reranking becomes a planner, although ours also uses a longer horizon and replans more often.</p>
+<p>Reranking a policy's samples and planning with a learned value function have both been used at larger scale. V-GPS reranks the action samples of generalist robot policies with a value function learned by offline reinforcement learning, and leaves the policy unchanged (<a href="https://arxiv.org/abs/2410.13816">Nakamoto et al., 2024</a>). TD-MPC plans over a short horizon in a learned latent dynamics model, and adds a learned value function for the return beyond the horizon (<a href="https://arxiv.org/abs/2203.04955">Hansen, Wang and Su, 2022</a>).</p>
+<p>Reranking needs all three networks. The flow matching sampler returns one draw from $p(A \mid o)$ and has no way to rank one sample above another. $V$ can rank, but it ranks states and not chunks of actions. LeWM connects the two, because it maps a chunk to the latents it leads to. The VLA, on the other hand, restricts the candidates to chunks like the expert's. So $V$ is evaluated on latents like those it was fit to, and the search isn't free to look for action sequences that the dynamics model mispredicts.</p>
+<p>Selecting among samples has two limits. First, it can't repair an error that all the samples share. Second, if only some of the samples have the error, the score has to tell them apart from the rest. This means the error of a rollout has to be small compared with the differences among the 32 candidates for one state. That is a stricter requirement than being small compared with the differences among states, which is how we usually measure the error.</p>
+<figure class="clip"><video src="video/12-judge.mp4" poster="video/12-judge.jpg" width="1920" height="1080" controls loop muted playsinline preload="none"></video><figcaption>One decision of the reranking controller with the first VLA, from a start where the VLA alone stops 0.05 short of the line.</figcaption></figure>
+<h2 id="demonstrated-instructions">Demonstrated instructions</h2><p>We start with the 13 instructions that both the VLAs and the value function were trained on. All of the controllers run from the same 200 random starts (the figures and the printed output call them tables), so we can compare two controllers by their difference on each start.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">verdict</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""z (B*N, H+1, 64) from a rollout -&gt; (B, N): predicted steps left, averaged over the rollout; lower is better."""</span>
@@ -152,8 +160,42 @@
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">17s</span><span class="si">}</span><span class="s2"> minus </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">12s</span><span class="si">}</span><span class="s2">: %+5.1f points, standard error %.1f"</span> <span class="o">%</span> <span class="n">paired</span><span class="p">(</span><span class="n">done</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">done</span><span class="p">[</span><span class="n">b</span><span class="p">]))</span></code></pre></div><div class="out"><figure><img src="img/12-03.png" width="728" height="272" loading="lazy" alt="Figure produced by the code above"></figure><pre>first VLA + LeWM  minus first VLA   :  +9.0 points, standard error 3.5
 second VLA + LeWM minus second VLA  :  +2.0 points, standard error 2.7
 second VLA        minus LeWM planner: +30.0 points, standard error 3.8</pre></div></div>
-<div class="md"><h2 id="demonstrated-instructions">Demonstrated instructions</h2><p>With demonstrations of the task both VLAs do better than the planner, and reranking improves the first of them. The controllers share the 200 tables, so the differences are paired: reranking gains the first VLA 9.0 points with a standard error of 3.5 and the second 2.0 points with a standard error of 2.7, and the planner is 30 points below the second VLA, with a standard error of 3.8.</p>
-<p>The failed runs are first sorted by how they end, with the gripper at rest (lecture 11's criterion for a frozen run) or still moving.</p>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th>Demonstrated instructions</th>
+  <th>Alone</th>
+  <th>With reranking</th>
+  <th>Paired difference (points)</th>
+  <th>Standard error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>First VLA</td>
+  <td>72%</td>
+  <td>81%</td>
+  <td>$+9.0$</td>
+  <td>3.5</td>
+</tr>
+<tr>
+  <td>Second VLA</td>
+  <td>86%</td>
+  <td>88%</td>
+  <td>$+2.0$</td>
+  <td>2.7</td>
+</tr>
+<tr>
+  <td>Planner</td>
+  <td>56%</td>
+  <td></td>
+  <td></td>
+  <td></td>
+</tr>
+</tbody>
+</table>
+<p>Both VLAs do better than the planner when the task was demonstrated. The second VLA is 30.0 points ahead of it, with a standard error of 3.8. Reranking improves the first VLA, but for the second one the difference is smaller than its standard error.</p>
+<h3 id="how-the-failed-runs-end">How the failed runs end</h3><p>To see what reranking changes, we can sort the failed runs by how they end. Either the gripper is at rest, which is what we called a frozen run before, or it is still moving.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">ok</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">success</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">tk</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="o">~</span><span class="n">ok</span><span class="p">[</span><span class="s2">"first VLA"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">ok</span><span class="p">[</span><span class="s2">"first VLA + LeWM"</span><span class="p">])</span><span class="o">.</span><span class="n">nonzero</span><span class="p">()[:,</span> <span class="mi">0</span><span class="p">][:</span><span class="mi">4</span><span class="p">]</span>
@@ -186,10 +228,19 @@ second VLA + LeWM  failed  12%   gripper at rest   8%   still moving   5%
 LeWM planner       failed  44%   gripper at rest   0%   still moving  44%
 43 states where a run of the first VLA ended at rest: 97% of the sampled chunks stand still, 33% of the states have a moving chunk among the 32,
   the score selects a moving chunk at 71% of those (10 of 14 states), where a random choice among the 32 would at 8%; it is 0.4 steps lower for the moving chunks than for the ones that stand still</pre></div></div>
-<div class="md"><p>On the four tables animated above, the first VLA alone had left the block a little short of the line. That is the failure reranking removes. The first VLA fails on 28% of the tables, on 22% with the gripper at rest and on 6% with it still moving. With reranking the stops fall to 10%, and the failures in motion go from 6% to 9%. The second VLA changes the same way on fewer tables, with stops from 12% to 8% and failures in motion from 2% to 5%.</p>
-<p>A stop of this kind is an error of most samples and not of all of them. At the 43 states where a run of the first VLA ended at rest, 97% of newly sampled chunks stand still (lecture 11 measured 96%), and 33% of the states have a moving chunk among 32 samples. Independent draws would give $1 - 0.97^{32} \approx 0.62$, so the moving chunks are concentrated in a minority of the states. Where there is one, the score selects it in 71% of the cases, where a random choice among the 32 would in 8%. For this the score has to separate a gripper that moves from one that does not, a coarser difference than those among moving chunks, and the gripper is the part of the table that the rollout in the first figure followed.</p>
-<p>For the second VLA and the planner the measurement is an audit of single decisions. At the states the second VLA has reached after 10, 20 and 30 steps of its runs, where the task is not yet complete, 15 actions are chosen in four ways: one sample from the VLA; the best of 32 samples by $S$; the best of the same 32 when $S$ is computed on the encoder's latents of the states the chunks really lead to, which is reranking with a perfect dynamics model; and the plan CEM finds for the same 15 steps with the planner's sample counts.</p>
-<p>Each choice is executed in the simulator and gets three numbers, all in steps and averaged over the states 5, 10 and 15 actions later. The first is its score $S$. The second is the same average of $V$ on the latents of the real states. The third is the number of steps the scripted expert, run without noise, needs from the real states, which is what $V$ estimates up to the noise and the random direction of the recorded demonstrations. The first and second differ by the error of the dynamics model, and the second and third by the error of the cost.</p>
+<div class="md"><p class="figcap">Four starts where the first VLA fails alone (top) and succeeds with reranking (bottom).</p>
+<p>Reranking mainly reduces the number of frozen runs. In the four examples, the first VLA alone leaves the block a little short of the line. Over all 200 starts, its frozen runs fall from 22% to 10% with reranking, while the failures with the gripper still moving go from 6% to 9%. The second VLA changes in the same direction, but it froze less often to begin with.</p>
+<p>Selection can help here because most of the samples at these states stand still, but not all of them. I took the 43 states where a run of the first VLA ended at rest and sampled 32 new chunks at each. Overall 97% of these chunks stand still, which is close to the 96% we measured before. If the moving chunks were spread evenly over the states, at least one would appear at a fraction $1 - 0.97^{32} \approx 0.62$ of them. They appear at only 33%, so the moving chunks are concentrated in a minority of the states.</p>
+<p>When there is a moving chunk, the score selects one at 10 of the 14 states, or 71%. A random choice among the 32 would do so 8% of the time. The margin is small, since the score of the moving chunks is only 0.4 steps lower on average than that of the chunks that stand still. However, the score only has to separate a gripper that moves from one that doesn't, and this is a coarser difference than the ones among moving chunks. It also depends on the gripper, which LeWM did follow in the rollout we looked at.</p>
+<h3 id="errors-of-the-dynamics-model-and-the-value-function">Errors of the dynamics model and the value function</h3><p>For the second VLA and the planner, we can audit single decisions. I take the states the second VLA has reached after 10, 20 and 30 steps of its runs, keep the ones where the task is not yet complete, and choose the next 15 actions in four ways:</p>
+<ul>
+<li>one sample from the VLA,</li>
+<li>the best of 32 samples, ranked by $S$ on LeWM's rollouts,</li>
+<li>the best of the same 32 samples, ranked by $S$ on the encoder's latents of the states they really lead to,</li>
+<li>the plan CEM finds for the same 15 steps, with the planner's sample counts.</li>
+</ul>
+<p>The third one is reranking with a perfect dynamics model.</p>
+<p>We then execute each choice in the simulator and compare three quantities. All of them are in steps and averaged over the states 5, 10 and 15 actions later. The first is the score on LeWM's rollout. The second is the same score on the latents of the real states, so the gap between the first two is the error of the dynamics model. The third is the number of steps the scripted expert needs from the real states, so the gap between the second and the third is the error of the value function. The match is not exact, because the expert is run without noise here, while $V$ was fit to demonstrations with noise and a random direction around the block.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="c1"># One decision, audited. From states along the second VLA's runs, 15 actions are chosen in four ways. Each choice gets three numbers,</span>
 <span class="c1"># all in steps and averaged over the states 5, 10 and 15 actions ahead: the score on LeWM's rollout (what the controllers minimize),</span>
@@ -235,10 +286,13 @@ LeWM planner       failed  44%   gripper at rest   0%   still moving  44%
   the plan CEM finds                                            8.6                       8.3                     9.7
   latent after 15 actions, as a fraction of its variance across tables: error of LeWM&#x27;s rollout 0.068, error of the forecast of no change 0.300, variance among the 32 samples for one table 0.030
   among the 32 samples of a table, correlation of the score on LeWM&#x27;s rollouts with the same score on the real outcomes: 0.27, and of that with the expert&#x27;s steps: 0.82</pre></div></div>
-<div class="md"><p>Reranking changes little for the second VLA because LeWM's rollouts do not resolve the differences among its samples. From the audited states the expert needs 11.8 steps. After one sample from the VLA it needs 8.2, and after the best of 32 samples by $S$ it needs 8.3. The samples do differ in ways that matter, and $V$ would rank them usefully: when the same 32 are ranked by $V$ on their real outcomes, the expert is left with 5.8 steps.</p>
-<p>What the ranking lacks is accurate outcomes. After 15 actions the squared error of LeWM's rollout is 0.068 of the variance of the latent across tables. The forecast of no change scores 0.300, so by the measure of <a href="04_from_pixels.html">lecture 04</a> the predictor is well ahead of its baseline, and the one-block model of lecture 06 scored 0.016 at this horizon on play data. But the 32 candidates for one table are closer to each other than the rollout is to the real outcome: the variance of their real outcomes is 0.030 of the variance across tables. Across the candidates of a table, the score on the rollouts has a correlation of 0.27 with the same score on the real outcomes, while the score on the real outcomes has a correlation of 0.82 with the expert's steps. On demonstrated instructions the component that limits reranking is the dynamics model.</p>
-<p>For the planner the audit shows model exploitation directly. By its score, the plan CEM finds is 2.8 steps better than a sample from the VLA (8.6 against 11.4). With $V$ applied to the real outcomes it is 0.3 steps worse (8.3 against 8.0), so the predicted advantage was an error of the rollout. By the expert's count it is 1.5 steps worse (9.7 against 8.2), so $V$ still favors the plan by 1.2 steps. An unrestricted search minimizes over both errors (lectures 03 and 08), and the plan it returns here is on average worse than a sample from the policy. With the candidates restricted to the VLA's samples, the same LeWM and the same $V$ reach 81% and 88%.</p>
-<h2 id="held-out-instructions">Held-out instructions</h2><p>The two instructions held out in lecture 11, &quot;push the green block up&quot; and &quot;push the blue block left&quot;, are new to the VLA and to the value function alike.</p>
+<div class="md"><p>Reranking barely changes the second VLA, because LeWM's rollouts don't resolve the differences among its samples. The expert needs 11.8 steps from the audited states. After one sample from the VLA it needs 8.2, and after the best of 32 samples by the score it needs 8.3. The samples do differ in ways that matter, though, and $V$ could rank them. With a perfect dynamics model, the best of the same 32 samples would leave only 5.8 steps. The audit doesn't compute standard errors, so a difference as small as 8.2 and 8.3 steps could be noise.</p>
+<p>The rollouts are not bad by the usual measure. After 15 actions their squared error is 0.068 of the variance of the latent across states, compared with 0.300 for the <a href="04_from_pixels.html">persistence baseline</a> (the &quot;forecast of no change&quot; in the output). For reference, the one-block model scored 0.016 at this horizon on play data. However, the real outcomes of the 32 candidates for one state have a variance of only 0.030 on the same scale. So the squared error of the rollout is about twice the variance among the outcomes we are asking it to rank.</p>
+<p>The correlations among the candidates for one state agree with this. The score on the real outcomes has a correlation of 0.82 with the expert's steps, so $V$ ranks real states well. The score on the rollouts only has a correlation of 0.27 with the score on the real outcomes. For the second VLA on demonstrated instructions, what limits reranking is the dynamics model.</p>
+<p>I only ran this audit on the second VLA. However, together with the frozen states of the first one, it suggests why reranking helps one VLA and not the other. Selection works when the samples differ by enough for the rollouts to show it. A gripper at rest and a moving one seem to differ by that much, while the differences among the second VLA's samples are smaller than the rollout error.</p>
+<p>The planner's result shows model exploitation directly. On LeWM's rollouts, the plan CEM finds looks 2.8 steps better than a sample from the VLA (8.6 compared with 11.4). On the real outcomes, the same value function scores it 0.3 steps worse (8.3 compared with 8.0), so the predicted advantage was an error of the rollout. The expert's count is 1.5 steps worse (9.7 compared with 8.2), which means the value function also underestimates the plan's disadvantage, by 1.2 steps.</p>
+<p>An unrestricted search <a href="08_what_does_it_know.html">exploits the errors</a> of both networks, and here the plan it returns is on average worse than a sample from the policy. The same LeWM and the same $V$ reach 81% and 88% when the candidates are restricted to the samples of the two VLAs.</p>
+<h2 id="held-out-instructions">Held-out instructions</h2><p>Neither the VLAs nor the value function were trained on &quot;push the green block up&quot; or &quot;push the blue block left&quot;. We run the same controllers on these two instructions, again from 200 starts.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">s2</span><span class="p">,</span> <span class="n">w2</span><span class="p">,</span> <span class="n">tk2</span> <span class="o">=</span> <span class="n">exam</span><span class="p">(</span><span class="n">HELD_OUT</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">200</span><span class="p">);</span> <span class="n">res2</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">robot</span> <span class="ow">in</span> <span class="n">robots</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
@@ -252,8 +306,42 @@ LeWM planner       failed  44%   gripper at rest   0%   still moving  44%
 <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"first VLA + LeWM"</span><span class="p">,</span> <span class="s2">"first VLA"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"second VLA + LeWM"</span><span class="p">,</span> <span class="s2">"second VLA"</span><span class="p">)):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">17s</span><span class="si">}</span><span class="s2"> minus </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">10s</span><span class="si">}</span><span class="s2">: %+5.1f points, standard error %.1f"</span> <span class="o">%</span> <span class="n">paired</span><span class="p">(</span><span class="n">done2</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">done2</span><span class="p">[</span><span class="n">b</span><span class="p">]))</span></code></pre></div><div class="out"><figure><img src="img/12-05.png" width="728" height="272" loading="lazy" alt="Figure produced by the code above"></figure><pre>first VLA + LeWM  minus first VLA : -18.0 points, standard error 4.1
 second VLA + LeWM minus second VLA:  -7.0 points, standard error 4.1</pre></div></div>
-<div class="md"><p>On these instructions reranking does not help either VLA, and it lowers the success of the first. The first VLA succeeds on 57% of the tables and on 39% with reranking, the second on 69% and on 62% with reranking, and the planner on 10%. The paired differences are $-18.0$ and $-7.0$ points, each with a standard error of 4.1. Ranking by a score unrelated to the outcome would amount to a random choice among the 32 samples and would leave a VLA's success rate where it was. For the first VLA reranking does worse than that.</p>
-<p>The error of $V$ on demonstrations of the two instructions, which the scripted expert can supply for any instruction, and the audit locate the failure.</p>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th>Held-out instructions</th>
+  <th>Alone</th>
+  <th>With reranking</th>
+  <th>Paired difference (points)</th>
+  <th>Standard error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>First VLA</td>
+  <td>57%</td>
+  <td>39%</td>
+  <td>$-18.0$</td>
+  <td>4.1</td>
+</tr>
+<tr>
+  <td>Second VLA</td>
+  <td>69%</td>
+  <td>62%</td>
+  <td>$-7.0$</td>
+  <td>4.1</td>
+</tr>
+<tr>
+  <td>Planner</td>
+  <td>10%</td>
+  <td></td>
+  <td></td>
+  <td></td>
+</tr>
+</tbody>
+</table>
+<p>Reranking doesn't help either VLA here, and it clearly lowers the success rate of the first one. For the second VLA the drop is less than two standard errors. The planner almost always fails.</p>
+<h3 id="the-value-function-on-held-out-instructions">The value function on held-out instructions</h3><p>To find out why, we can measure the error of $V$ on demonstrations of these two instructions, which the scripted expert can provide for any instruction. We can also repeat the audit, again at states from the second VLA's runs.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">value_error</span><span class="p">(</span><span class="n">HELD_OUT</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="s2">"2 held-out instructions"</span><span class="p">)</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">audit</span><span class="p">(</span><span class="n">paths2</span><span class="p">[</span><span class="s2">"second VLA"</span><span class="p">],</span> <span class="n">w2</span><span class="p">,</span> <span class="n">tk2</span><span class="p">,</span> <span class="s2">"2 held-out instructions"</span><span class="p">)</span></code></pre></div><div class="out"><pre>300 new demonstrations of the 2 held-out instructions, in which the expert needs 19 to 49 steps (10th and 90th percentile):
@@ -266,12 +354,112 @@ second VLA + LeWM minus second VLA:  -7.0 points, standard error 4.1</pre></div>
   the plan CEM finds                                           17.8                      18.2                    15.4
   latent after 15 actions, as a fraction of its variance across tables: error of LeWM&#x27;s rollout 0.086, error of the forecast of no change 0.411, variance among the 32 samples for one table 0.046
   among the 32 samples of a table, correlation of the score on LeWM&#x27;s rollouts with the same score on the real outcomes: 0.52, and of that with the expert&#x27;s steps: -0.17</pre></div></div>
-<div class="md"><p>The value function accounts for it. On demonstrations of the two held-out instructions its mean error is 12.8 steps where it was 3.9, its correlation with the true number of steps is 0.00 where it was 0.95, and after the expert has finished it predicts 23.3 steps where it predicted 0.2. For these two instructions $V$ carries no information about progress and does not register a completed task. In the audit the same error is the gap between the last two columns: $V$ on the real outcomes is between 18 and 22 steps for the four ways of choosing, where the expert needs between 11 and 15.</p>
-<p>LeWM has no input for the instruction, so a new instruction can change its rollouts only through the states and chunks that occur under it, and they are predicted as before. The rollout error is 0.086 of the variance across tables and the candidates differ by 0.046, against 0.068 and 0.030 before, so in both cases the error is about twice the differences it has to resolve ($0.086/0.046 \approx 1.9$ and $0.068/0.030 \approx 2.3$). (The first two columns of the audit agree here only because $V$ is nearly constant for these instructions.)</p>
-<p>What has changed is that a perfect dynamics model would no longer help. Ranking the 32 samples by $V$ on their real outcomes leaves the expert 11.8 steps, against 10.9 after a single sample, and across the candidates of a table the correlation between that score and the expert's steps is $-0.17$ where it was 0.82. A score that is negatively related to the outcome is how selection can do worse than a random choice.</p>
-<p>So the two sets of instructions fail in different components. On the demonstrated ones the cost is accurate and the rollouts are too coarse for the differences among the candidates. On the held-out ones the rollouts are as accurate as before and the cost is wrong. The planner has nothing but the cost to specify the task, and it fails most completely: CEM's plan has the lowest score in the table, 17.8, and it leaves the expert 15.4 steps from states that were 14.1 steps from completion before the plan was executed.</p>
-<p>The VLA and the value function were fit to demonstrations of the same 13 instructions, and only the VLA transfers to the new pairs, at 69% against 86%. The VLA's tokens permit a solution that composes color and direction (lecture 11). The value function has less room for such a solution. Its eight word embeddings are concatenated and passed through an MLP, and the result is concatenated with a single latent vector for the whole image, so nothing separates the color from the direction. I haven't tested whether a value function built from tokens and attention would transfer (project 3). The experiment supports a narrower statement: a cost learned from demonstrations has the generalization problem of a policy learned from them, and here it has it in a more severe form.</p>
-<p>The 69% of the second VLA is below the 84% and 73% that lecture 11 measured for the same checkpoint and instructions, on other tables and with 8 actions executed per chunk where this lecture executes 10.</p>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th></th>
+  <th>Demonstrated</th>
+  <th>Held out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Value function, on 300 new demonstrations</strong></td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td>Steps the expert needs (10th to 90th percentile)</td>
+  <td>6 to 44</td>
+  <td>19 to 49</td>
+</tr>
+<tr>
+  <td>Mean absolute error before completion (steps)</td>
+  <td>3.9</td>
+  <td>12.8</td>
+</tr>
+<tr>
+  <td>Predicted steps after completion</td>
+  <td>0.2</td>
+  <td>23.3</td>
+</tr>
+<tr>
+  <td>Correlation with the true number of steps</td>
+  <td>0.95</td>
+  <td>0.00</td>
+</tr>
+<tr>
+  <td><strong>Value function, among the 32 samples for one state</strong></td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td>Correlation of the score on real outcomes with the expert's steps</td>
+  <td>0.82</td>
+  <td>$-0.17$</td>
+</tr>
+<tr>
+  <td><strong>Dynamics model, after 15 actions (fraction of the variance across states)</strong></td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td>Error of LeWM's rollout</td>
+  <td>0.068</td>
+  <td>0.086</td>
+</tr>
+<tr>
+  <td>Error of the persistence baseline</td>
+  <td>0.300</td>
+  <td>0.411</td>
+</tr>
+<tr>
+  <td>Variance among the 32 samples for one state</td>
+  <td>0.030</td>
+  <td>0.046</td>
+</tr>
+<tr>
+  <td><strong>Steps the expert needs</strong></td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td>Before the 15 actions</td>
+  <td>11.8</td>
+  <td>14.1</td>
+</tr>
+<tr>
+  <td>After one sample from the VLA</td>
+  <td>8.2</td>
+  <td>10.9</td>
+</tr>
+<tr>
+  <td>After the best of 32, ranked on LeWM's rollouts</td>
+  <td>8.3</td>
+  <td>11.3</td>
+</tr>
+<tr>
+  <td>After the best of 32, ranked on the real outcomes</td>
+  <td>5.8</td>
+  <td>11.8</td>
+</tr>
+<tr>
+  <td>After the plan CEM finds</td>
+  <td>9.7</td>
+  <td>15.4</td>
+</tr>
+</tbody>
+</table>
+<p>The value function is what fails. On the held-out instructions its predictions have no correlation with the true number of steps, and it still predicts 23.3 steps after the task is complete. The audit shows the same error. On the real outcomes, $V$ predicts between 18 and 22 steps for the four ways of choosing, and the expert needs between 11 and 15. So $V$ did not become a general measure of progress that we can apply to any instruction. It is accurate on the 13 instructions it was fit to, and for these two it tells us nothing about progress.</p>
+<p>The error of the dynamics model changes much less. LeWM has no input for the instruction, so a new instruction can only affect its rollouts through the states and chunks that occur under it. Its error is somewhat larger than before, but the variance among the candidates is larger too. In both settings the squared error is about twice that variance ($0.068/0.030 \approx 2.3$ and $0.086/0.046 \approx 1.9$).</p>
+<p>A wrong value function can also explain why reranking lowers a success rate. If the score were unrelated to the outcome, ranking by it would amount to a random choice among the 32 samples, and the VLA's success rate would stay where it was. The first VLA does much worse than that with reranking, so for its samples the score has to prefer the worse chunks on average. In the audit we can see a preference of this kind. Among the samples for one state, the score on the real outcomes has a correlation of $-0.17$ with the expert's steps, which means that a better score goes with slightly more steps left. This is not quite the score that reranking uses, because that one is computed on LeWM's rollouts. The two have a correlation of 0.52.</p>
+<p>In the audit, a perfect dynamics model doesn't fix this. When we rank the 32 samples by $V$ on their real outcomes, the expert is left with 11.8 steps, which is worse than the 10.9 after a single sample. On the demonstrated instructions the same change brought the expert from 8.2 steps down to 5.8.</p>
+<p>However, the audit only covers the second VLA, and the clear drop in success is on the first one. The same value function ranks the samples of both, so I think the explanation carries over, but the notebook doesn't audit the first VLA's samples. The audit also has no standard errors, so a small difference such as 10.9 and 11.3 steps could be noise.</p>
+<p>So reranking is limited by a different component in each setting, which is the dynamics model on the demonstrated instructions and the value function on the held-out ones.</p>
+<p>The planner fails the most, because the cost is the only thing that specifies its task. Of the four ways of choosing, CEM's plan has the best score on LeWM's rollouts, at 17.8 steps. However, it leaves the environment further from completion than it was before. The expert needs 15.4 steps after the plan and needed 14.1 before it.</p>
+<p>The VLA and the value function were both fit to demonstrations of the same 13 instructions, but only the VLA transfers to the new pairs of color and direction, with 69% compared with 86%. My guess is that the architecture is part of the reason. The VLA has a separate token for each word, which allows a solution that composes color and direction. In the value function, the eight word embeddings are concatenated and passed through an MLP, and the result is concatenated with a single latent vector for the whole image. Nothing in this architecture separates the color from the direction.</p>
+<p>I haven't tested whether a value function built from tokens and attention would transfer (project 3). What the experiment does show is that a cost learned from demonstrations can have the same generalization problem as a policy learned from them, and here the problem is worse for the cost.</p>
+<h3 id="variation-across-seeds">Variation across seeds</h3><p>The 69% of the second VLA is lower than the 84% and 73% we measured for the same checkpoint on these two instructions <a href="11_tiny_vla.html">before</a>. Those runs used other starts, and they executed 8 actions per chunk instead of 10. To see how much the result varies, I repeat the run here with three seeds of the flow noise and with both numbers of executed actions.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="c1"># Lecture 11 measured the second VLA on these two instructions on other tables, executing 8 actions of each chunk where this lecture executes 10.</span>
 <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
@@ -279,10 +467,12 @@ second VLA + LeWM minus second VLA:  -7.0 points, standard error 4.1</pre></div>
     <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span> <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">);</span> <span class="n">rates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">success</span><span class="p">(</span><span class="n">run_vla</span><span class="p">(</span><span class="n">vla</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">w2</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">execute</span><span class="o">=</span><span class="n">e</span><span class="p">),</span> <span class="n">tk2</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"second VLA on these 200 tables, executing </span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> actions of each chunk: "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rates</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"  (flow noise seeds 0, 1, 2)"</span><span class="p">)</span></code></pre></div><div class="out"><pre>second VLA on these 200 tables, executing 10 actions of each chunk: 69%, 75%, 75%  (flow noise seeds 0, 1, 2)
 second VLA on these 200 tables, executing  8 actions of each chunk: 78%, 75%, 79%  (flow noise seeds 0, 1, 2)</pre></div></div>
-<div class="md"><p>On this lecture's tables, three seeds of the flow noise give 73% on average with 10 actions (69%, 75%, 75%) and 77% with 8, so the 69% is the low end of the seed-to-seed spread and the two lectures agree within it.</p>
-<h2 id="a-constraint-added-at-decision-time">A constraint added at decision time</h2><p>Suppose a cup is placed in the middle of the table and the gripper has to stay clear of it while the instruction is carried out. For the VLA this is a new task. Its observation has no input through which the constraint could be stated, and the demonstrations that define its tasks contain no cup, so the constraint would have to arrive as new demonstrations.</p>
-<p>For a controller that scores rollouts the constraint is one more term in the score. The gripper's position is read from each predicted latent with a linear probe (<a href="08_what_does_it_know.html">lecture 08</a>) fit on the demonstration frames. A predicted step at which the gripper is closer to the cup's center than the cup's radius of 0.12 plus a margin of 0.04 is charged 30 times the shortfall, so a gripper at the cup's edge for one step costs as much as $30 \times 0.04 \times 10 = 12$ steps of $V$. The cup appears in no image. The term is written in positions, and the only data it uses are the frames the probe was fit on.</p>
-<p>One limit is the set of candidates. Reranking chooses among samples of a policy that imitates an expert whose table had no cup, and if none of the 32 chunks avoids the cup the new term has nothing to select. The term is also a penalty weighed against $V$ and not a hard constraint, and it reads the gripper's position through the probe from three predicted latents, five steps apart. In a third variant half of the candidates get a random detour, an offset drawn from a Gaussian with standard deviation 0.6 for each of the three action blocks and added to every action in it. The 190 tables are those of 200 on which the gripper does not start next to the cup.</p>
+<div class="md"><p>The average is 73% with 10 actions per chunk and 77% with 8. The three runs with 10 actions give 69%, 75% and 75%, so the 69% is at the low end of the variation between seeds, and the two measurements agree within it.</p>
+<h2 id="constraints-introduced-at-inference-time">Constraints introduced at inference time</h2><p>Suppose a cup is placed in the middle of the tabletop, and the gripper has to stay clear of it while it carries out the instruction. For the VLA this is a new task. Its observation has no input that could state the constraint, and none of its demonstrations contain a cup, so we would have to collect new demonstrations.</p>
+<p>For a controller that scores rollouts, we can add the constraint as one more term in the score. We read the gripper's position from each predicted latent with a <a href="08_what_does_it_know.html">linear probe</a>, which I fit on the demonstration frames, and add a penalty when the position is too close to the cup. The cup doesn't appear in any image. The penalty is written in terms of positions, and the only data it uses are the frames the probe was fit on.</p>
+<p>The cup has a radius of 0.12, and I add a margin of 0.04. When a predicted position is closer to the cup's center than this, we add 30 times the shortfall to the score. The network outputs $V$ in units of 10 steps, so one predicted position at the edge of the cup adds $30 \times 0.04 \times 10 = 12$ steps to the score.</p>
+<p>This approach has some limits. The policy imitates an expert that never had to avoid a cup, and if none of its 32 chunks avoids the cup, the penalty can't select one that does. The penalty is also traded off against $V$, so it is not a hard constraint. And it only checks the gripper at three predicted latents, five steps apart, through the probe.</p>
+<p>To widen the set of candidates, I also run a variant in which half of them get a random detour. For each of the three action blocks we draw an offset from a Gaussian with standard deviation 0.6, and add it to every action in the block. All of these runs use the second VLA on the demonstrated instructions. I start from 200 random states and keep the 190 where the gripper doesn't start next to the cup.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
     <span class="n">flat</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">64</span><span class="p">)[::</span><span class="mi">7</span><span class="p">];</span> <span class="n">pos</span> <span class="o">=</span> <span class="n">D</span><span class="p">[</span><span class="s2">"states"</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">)[::</span><span class="mi">7</span><span class="p">]</span>
@@ -318,9 +508,50 @@ the same, with detours   minus VLA: task done -27.4 points (standard error 3.9),
     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">[</span><span class="n">n</span><span class="p">][:</span><span class="mi">40</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">():</span> <span class="n">a</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">p</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">viz</span><span class="o">.</span><span class="n">BLUE</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">.5</span><span class="p">)</span>
     <span class="n">a</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">"equal"</span><span class="p">,</span> <span class="n">xticks</span><span class="o">=</span><span class="p">[],</span> <span class="n">yticks</span><span class="o">=</span><span class="p">[],</span> <span class="n">title</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="out"><figure><img src="img/12-06.png" width="618" height="315" loading="lazy" alt="Figure produced by the code above"></figure></div></div>
-<div class="md"><p>The written term removes part of the collisions without retraining, and more of them at a cost in task success. The VLA alone enters the cup on 65% of the tables. Reranking its own samples with the constraint brings that to 48% while task success goes from 89% to 85% (paired differences of $-16.8$ and $-4.2$ points, with standard errors of 3.4 and 2.8), so the samples of the policy differ enough in their paths for a quarter of the collisions to be avoided by selection alone. With detours among the candidates the collisions fall to 21% and task success to 62%. The share of tables on which the task is completed without entering the cup rises from 32% to 45% and then to 51%.</p>
-<p>The 27 points of task success are the price of crude candidates. An offset drawn at random is a detour around the cup only by chance, and it takes the chunk away from what the expert would do. The weight of 30 sets the exchange between collisions and progress, and I did not tune it.</p>
-<h3 id="a-constraint-below-the-accuracy-of-the-readout">A constraint below the accuracy of the readout</h3><p>A term in the cost is usable only if the quantity it depends on can be read from the rollout. The gripper is the favorable case. The next constraint one would write, that the green block must stay where it is, depends on a block the gripper is not pushing. On 500 play episodes of 15 steps, we roll out the recorded actions, read the green block's position from the predicted latents with the probe, and compare how far it moves in the rollout with how far it really moves.</p>
+<div class="md wide"><p class="figcap">Gripper paths in 40 of the runs. The shaded circle is the cup.</p>
+<table>
+<thead>
+<tr>
+  <th>Constraint at inference time</th>
+  <th>Task done</th>
+  <th>Hit the cup</th>
+  <th>Done without hitting it</th>
+  <th>Paired change in task done, points (standard error)</th>
+  <th>Paired change in hitting the cup, points (standard error)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VLA alone</td>
+  <td>89%</td>
+  <td>65%</td>
+  <td>32%</td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td>Reranking with the penalty</td>
+  <td>85%</td>
+  <td>48%</td>
+  <td>45%</td>
+  <td>$-4.2$ (2.8)</td>
+  <td>$-16.8$ (3.4)</td>
+</tr>
+<tr>
+  <td>The same, with detours</td>
+  <td>62%</td>
+  <td>21%</td>
+  <td>51%</td>
+  <td>$-27.4$ (3.9)</td>
+  <td>$-43.7$ (4.0)</td>
+</tr>
+</tbody>
+</table>
+<p>Adding the collision penalty reduces collisions without retraining. Selection alone avoids about a quarter of them, so the policy's samples do differ enough in their paths for this to work. The measured drop in task success is 4.2 points with a standard error of 2.8, so it isn't clearly different from zero.</p>
+<p>With detours among the candidates, the collisions fall by two thirds, but this costs 27 points of task success. The detours are crude. A random offset only leads around the cup by chance, and it moves the chunk away from what the expert would do. The share of runs that complete the task without hitting the cup still goes up, from 45% to 51%. The notebook doesn't compute a standard error for that column, so I wouldn't put much weight on this last step.</p>
+<p>The weight of 30 determines the trade-off between collisions and progress, and I did not tune it.</p>
+<h3 id="constraints-limited-by-the-probe">Constraints limited by the probe</h3><p>We can only penalize a quantity that we can read from the rollout, and the gripper's position is one that we can read well enough. Suppose we also want the green block to stay where it is. This constraint depends on the position of a block that the gripper is not pushing.</p>
+<p>To test whether we could penalize its displacement, we roll out the recorded actions of 500 play episodes of 15 steps and read the green block's position from the predicted latents with the probe. We then compare how far the block moves in the rollout with how far it really moves.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">s4</span><span class="p">,</span> <span class="n">a4</span> <span class="o">=</span> <span class="n">world</span><span class="o">.</span><span class="n">play_data</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">77</span><span class="p">);</span> <span class="n">s4</span> <span class="o">=</span> <span class="n">s4</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span> <span class="n">green</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">dreamer</span><span class="o">.</span><span class="n">imagine</span><span class="p">(</span><span class="n">dreamer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">world</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">s4</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])),</span> <span class="n">a4</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dev</span><span class="p">)))[</span><span class="o">...</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
@@ -334,17 +565,49 @@ the same, with detours   minus VLA: task done -27.4 points (standard error 3.9),
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the probe on the encoder's latents of the real frames: green truly still </span><span class="si">{</span><span class="n">encoded</span><span class="p">[</span><span class="n">real</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.005</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, truly pushed </span><span class="si">{</span><span class="n">encoded</span><span class="p">[</span><span class="n">real</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.05</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre></div><div class="out"><pre>green truly still:  rollout moves it by 0.066
 green truly pushed: rollout moves it by 0.116   (truth 0.123)
 the probe on the encoder&#x27;s latents of the real frames: green truly still 0.045, truly pushed 0.130</pre></div></div>
-<div class="md"><p>A block that nothing touches moves in the rollout by 0.066, more than half the 0.116 of a pushed one, so a penalty on the displacement of the green block would respond mostly to error. Most of that error is in the readout and not in the rollout: the same probe on the encoder's latents of the real frames reads a displacement of 0.045 for a block that is still. For the gripper the readout was good enough for the cup term to cut collisions by two thirds. For a block that should not move it is not, with or without the rollout.</p>
-<h2 id="computation-per-decision">Computation per decision</h2><p>The last measurement is the time of one decision for one table.</p>
+<div class="md"><p>In the rollout, a block that nothing touches appears to move by 0.066, which is more than half the 0.116 we read for a block that is pushed. A penalty on the displacement of the green block would respond mostly to this error.</p>
+<p>Most of the error comes from the probe and not from the rollout. On the latents of the real frames, where there is no rollout error, the probe already reads a displacement of 0.045 for a still block. So the probe is accurate enough for a penalty that reduces collisions between the gripper and the cup, but it isn't accurate enough to check that a block stays in place.</p>
+<h2 id="computation-per-decision">Computation per decision</h2><p>Finally, we can compare the time each controller takes to make one decision from one state.</p>
 </div>
 <div class="cell"><div class="code"><pre><code><span class="n">one_s</span><span class="p">,</span> <span class="n">one_w</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">exam</span><span class="p">(</span><span class="n">shown</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">decisions</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"VLA"</span><span class="p">,</span> <span class="n">reflex</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="p">(</span><span class="s2">"LeWM planner"</span><span class="p">,</span> <span class="n">dreaming</span><span class="p">,</span> <span class="mi">16</span><span class="p">),</span> <span class="p">(</span><span class="s2">"VLA + LeWM"</span><span class="p">,</span> <span class="n">both</span><span class="p">,</span> <span class="mi">8</span><span class="p">)):</span>
     <span class="n">f</span><span class="p">(</span><span class="n">one_s</span><span class="p">,</span> <span class="n">one_w</span><span class="p">);</span> <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">();</span> <span class="n">f</span><span class="p">(</span><span class="n">one_s</span><span class="p">,</span> <span class="n">one_w</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">24s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">decisions</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="si">:</span><span class="s2">5.0f</span><span class="si">}</span><span class="s2"> ms per decision, for one robot"</span><span class="p">)</span></code></pre></div><div class="out"><pre>VLA                         41 ms per decision, for one robot
 LeWM planner                51 ms per decision, for one robot
 VLA + LeWM                  51 ms per decision, for one robot</pre></div></div>
-<div class="md wide"><p>The three controllers cost about the same per decision, between 40 and 55 ms. The VLA runs its prefix network once and its action expert 10 times; reranking does the same on a batch of 32 and adds 32 rollouts; the planner evaluates $5 \times 200 = 1{,}000$ rollouts. The times are close because each is a batch through a small network and a LeWM rollout advances one 64-dimensional vector per frame and never an image. The planner spends its time every 5 steps and the other two every 10.</p>
-<p>At full size the two kinds of decision are further apart. $\pi_0$ reports 73 ms to produce a chunk (<a href="https://arxiv.org/abs/2410.24164">Black et al., 2024</a>). The LeWM paper reports that a full planning call, with 300 samples per CEM round and up to 30 rounds, completes in under one second, and that this is up to 48 times faster than DINO-WM, which predicts patch features with about 200 times as many tokens per observation (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>). The two numbers come from different hardware and tasks and compare only in order of magnitude. A robot controlled at 50 Hz has 20 ms per step (lecture 11), so a search of that size has to be spread over many steps or made smaller, and candidates from a policy make it smaller: reranking used 32 rollouts per decision where the planner used 1,000.</p>
-<h2 id="what-the-comparison-shows">What the comparison shows</h2><table>
+<div class="md wide"><table>
+<thead>
+<tr>
+  <th>Controller</th>
+  <th>Time per decision</th>
+  <th>Computation per decision</th>
+  <th>Steps between decisions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VLA</td>
+  <td>41 ms</td>
+  <td>1 pass of the prefix network, 10 passes of the action expert</td>
+  <td>10</td>
+</tr>
+<tr>
+  <td>Reranking</td>
+  <td>51 ms</td>
+  <td>the same, with the action expert on a batch of 32, plus 32 rollouts</td>
+  <td>10</td>
+</tr>
+<tr>
+  <td>Planner</td>
+  <td>51 ms</td>
+  <td>$5 \times 200 = 1{,}000$ rollouts</td>
+  <td>5</td>
+</tr>
+</tbody>
+</table>
+<p>These are single timed runs, but the three times are clearly of the same order. This is because each decision is a batch through small networks, and a LeWM rollout only advances one 64-dimensional vector per frame and never an image. However, the planner makes a decision every 5 steps and the other two make one every 10.</p>
+<p>At full size the two kinds of decision are further apart. The $\pi_0$ paper reports 73 ms to produce a chunk (<a href="https://arxiv.org/abs/2410.24164">Black et al., 2024</a>). The LeWM paper reports that a full planning call takes under one second, with 300 samples per CEM round and up to 30 rounds (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>). It also reports that this is up to 48 times faster than DINO-WM, which predicts patch features and uses about 200 times as many tokens per observation. The timings of the two papers come from different hardware and different tasks, so we can only compare their order of magnitude.</p>
+<p>A robot controlled at 50 Hz has 20 ms per step, so a search of that size has to be spread over many steps or made smaller. Sampling the candidates from a policy is one way to make it smaller. Reranking used 32 rollouts per decision, and the planner used 1,000.</p>
+<h2 id="comparison-and-limitations">Comparison and limitations</h2><table>
 <thead>
 <tr>
   <th></th>
@@ -361,17 +624,22 @@ VLA + LeWM                  51 ms per decision, for one robot</pre></div></div>
 <tr>
   <td>the task is given by</td>
   <td>an instruction, whose meaning comes from the demonstrations</td>
-  <td>a cost on latents: the distance to a goal image, a value function fit to demonstrations, or a term written on a probe</td>
+  <td>a cost on latents: the distance to a goal image, a value function fit to demonstrations, or a penalty computed with a probe</td>
 </tr>
 <tr>
   <td>one decision</td>
-  <td>one sampled chunk, 40 to 50 ms</td>
-  <td>1,000 rollouts, about 50 ms</td>
+  <td>one sampled chunk, 41 ms</td>
+  <td>1,000 rollouts, 51 ms</td>
+</tr>
+<tr>
+  <td>demonstrated instructions</td>
+  <td>86% (second VLA)</td>
+  <td>56%, with the learned cost</td>
 </tr>
 <tr>
   <td>held-out instructions</td>
-  <td>69%, against 86% on demonstrated ones</td>
-  <td>10%, against 56%, with the learned cost</td>
+  <td>69% (second VLA)</td>
+  <td>10%, with the learned cost</td>
 </tr>
 <tr>
   <td>new constraint</td>
@@ -385,16 +653,19 @@ VLA + LeWM                  51 ms per decision, for one robot</pre></div></div>
 </tr>
 </tbody>
 </table>
-<p>On this table, with demonstrations of the task available, the policy fit to them did better than the planner whose cost was fit to them, 86% against 56%. Part of the planner's deficit is model exploitation: the 2.8 steps by which CEM's plan was predicted to beat a sample from the policy were absent from the real outcome. The search is the other candidate. It had 1,000 rollouts per decision where lecture 07 used 3,000 and was still limited by the search, and I did not run the oracle of lecture 07 to separate the two. Restricting the candidates to the policy's samples removes the deficit either way. It improved the first VLA, whose samples differ as coarsely as a gripper at rest and a moving one, and it did not improve the second, where the audit shows the rollout error to be about twice the differences among the samples.</p>
-<p>On the held-out instructions no controller that uses the learned cost does better than the VLA alone, and the failure is in the cost and not in the dynamics. The advantage of scoring rollouts, a task specification that can be changed without new data, was tested on the reranking controller only, with a term that is written and not learned and that depends on a quantity the probe can read from the rollout. There it cut collisions with the cup from 65% to 48% with task success at 85% against 89%, and to 21% with random detours that cost 27 points of task success. I did not run the CEM planner with the constraint.</p>
-<p>Several things are not settled at this scale. Each model is one training run, the VLA on 8,000 demonstrations and LeWM on 6,000 episodes of play (the settings are in <code>wm/train.py</code>), and neither amount was varied, so nothing here says how the two approaches trade data (project 2). The planner was tested with one cost, one architecture for the value function and one search budget. A value function that transfers to new pairs of words, or the goal-image cost of lecture 07, might change the held-out result, and neither was tried on three blocks. The dynamics model limited reranking with three blocks and a 64-dimensional latent, and I don't know how that limit moves with a larger model or more play. The vocabulary has 18 words, so the experiments say nothing about the pretrained backbones that full-size VLAs rely on for new instructions (lecture 11). And every task here takes a few tens of steps, within the horizon at which planning worked in lecture 07.</p>
+<p>When demonstrations of the task are available, the policy fit to them did better in this environment than the planner whose cost was fit to them. Part of the planner's deficit is model exploitation, since the advantage its plans had on LeWM's rollouts was absent from the real outcomes. The search may also be too small. It used 1,000 rollouts per decision, and with goal images the planner was still limited by the search at 3,000. I didn't run an oracle, which plans with the simulator in place of LeWM, to separate the two. Restricting the candidates to the policy's samples removes the deficit whichever of the two is responsible.</p>
+<p>On the held-out instructions, no controller that uses the learned cost did better than the VLA alone. The planner's dynamics didn't need demonstrations, but its cost did, and the cost generalized worse than the policy.</p>
+<p>The advantage of scoring rollouts is that we can change the task without new data. The cup experiment shows this for a penalty that is written by hand and depends on a quantity the probe can read. I only tested it with reranking and on demonstrated instructions, and I did not run the CEM planner with the constraint.</p>
+<p>Several things are not settled at this scale. Each model is one training run. The second VLA was trained on 8,000 demonstrations and LeWM on 6,000 episodes of play (the settings are in <code>wm/train.py</code>). I didn't vary either amount, so nothing here says how much data each approach needs (project 2).</p>
+<p>The planner was tested with one cost, one architecture for the value function and one search budget. A value function that transfers to new pairs of words might change the held-out result, and so might the goal-image cost. Neither was tried on three blocks.</p>
+<p>The dynamics model limited reranking with three blocks and a 64-dimensional latent, and I don't know how that limit changes with a larger model or more play. The vocabulary has 18 words, so the experiments say nothing about the pretrained backbones that full-size VLAs rely on for new instructions. Every task here also takes only a few tens of steps, which is within the horizon where planning worked with goal images.</p>
 <h2 id="projects">Projects</h2><p>These are larger than an exercise.</p>
 <ol>
 <li>Record 50 demonstrations of your own with <code>play.py drive</code>, fine-tune the VLA on them, and measure how well it reproduces them.</li>
 <li>Retrain the VLA on 100, 500 and 2,000 demonstrations with <code>world.demos(n, ...)</code> and <code>train_vla</code>. How does the gain from reranking change as the VLA improves?</li>
-<li>The value function fails on unseen pairs of color and direction. Give it a structure that cannot fail that way, with one part in which the color word selects a block and one part that applies the direction word to the selected block.</li>
-<li>Use the prediction error of lecture 08 in the reranking loop: when the last rollout was far from what was then observed, replan after 5 steps instead of 10. Test it by displacing a block during a run.</li>
-<li>Lecture 07 found goals 50 steps away hard to reach. Let CEM first choose an intermediate latent and then plan to it. The LeWM authors name hierarchical world modeling as the direction for long horizons (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>).</li>
+<li>The value function fails on unseen pairs of color and direction. Give it a structure that can't fail that way, with one part in which the color word selects a block and another part that applies the direction word to the selected block.</li>
+<li>Use the <a href="08_what_does_it_know.html">prediction error</a> of LeWM in the reranking loop. If the last rollout was far from what was then observed, replan after 5 steps instead of 10. You can test this by displacing a block during a run.</li>
+<li>Goals 50 steps away were <a href="07_planning_with_lewm.html">hard to reach</a> for the planner. Let CEM first choose an intermediate latent and then plan to it. The LeWM authors name hierarchical world modeling as the direction for long horizons (<a href="https://arxiv.org/abs/2603.19312">Maes et al., 2026</a>).</li>
 <li>Run the full-size models. <a href="real_models.html">docs/real_models.md</a> has the commands for LeRobot, SmolVLA and the official LeWM.</li>
 </ol>
 <h2 id="references">References</h2><ul>

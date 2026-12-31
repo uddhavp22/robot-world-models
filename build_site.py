@@ -181,12 +181,16 @@ def lecture(k, stem, part, disc, minutes):
             if i == 0:
                 src = src.split("\n", 1)[1]                      # the title goes in the page header
             wide = " wide" if "\n|" in src else ""               # tables may use the full width
-            body.append(f'<div class="md{wide}">{markdown(src, sections)}</div>')
+            h = markdown(src, sections)
+            if i > 0 and nb["cells"][i - 1]["cell_type"] == "code":   # a paragraph in italics right under a figure is its caption
+                h = re.sub(r'^\s*<p><em>((?:(?!</p>).)*)</em></p>', r'<p class="figcap">\1</p>', h, count=1, flags=re.S)
+            body.append(f'<div class="md{wide}">{h}</div>')
         elif src.strip():
             body.append(f'<div class="cell">{code(src)}{outputs(cell, stem, counter)}</div>')
     shutil.copy(ROOT / "notebooks" / f"{stem}.ipynb", OUT / "notebooks" / f"{stem}.ipynb")
     first = "".join(nb["cells"][0]["source"]).split("\n", 2)[2]
-    description = re.sub(r"[*$`\\]", "", first.split("\n")[0])[:200]
+    description = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", first.split("\n")[0])      # link text only
+    description = re.sub(r"[*$`\\]", "", description)[:200]
     source = f' or <a href="{REPO_URL}">get the whole course</a>' if REPO_URL else ""
     header = (f'<p class="where"><span class="disc {disc}"></span>{part}, lecture {stem[:2]}</p><h1>{TITLES[stem]}</h1>'
               f'<p class="meta">Runs in about {minutes} minute{"s" if minutes > 1 else ""}. To do the exercises, '
