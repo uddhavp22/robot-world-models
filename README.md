@@ -27,18 +27,18 @@ In VS Code, open the folder and choose `.venv` as the kernel.
 | [04 JEPA and representation collapse](notebooks/04_from_pixels.ipynb) | pixel loss, prediction in latent space, collapse | 2 |
 | [05 SIGReg](notebooks/05_sigreg.ipynb) | the Epps-Pulley statistic and random projections | 1 |
 | **LeWM** | | |
-| [06 LeWM from scratch](notebooks/06_lewm_from_scratch.ipynb) | encoder, predictor, loss and training of a small LeWM | 1 |
+| [06 LeWM: design and training](notebooks/06_lewm_from_scratch.ipynb) | frame skip, projector, action conditioning, step-wise SIGReg, and a small LeWM trained | 1 |
 | [07 Planning in latent space](notebooks/07_planning_with_lewm.ipynb) | reaching a goal image with CEM on LeWM's rollouts | 4 |
 | [08 Probing the world model](notebooks/08_what_does_it_know.ipynb) | linear probes, surprise, temporal straightening, reliability of the cost | 2 |
 | **VLAs** | | |
 | [09 Imitation learning](notebooks/09_imitation.ipynb) | behavior cloning, compounding error, DAgger, action chunks | 3 |
 | [10 Flow matching](notebooks/10_flow_matching.ipynb) | multimodal actions, flow matching, action tokens | 1 |
-| [11 A tiny VLA](notebooks/11_tiny_vla.ipynb) | a 5.4-million-parameter VLA: tokens, prefix network, action expert, ablations | 1 |
-| [12 World model vs. VLA](notebooks/12_world_model_vs_vla.ipynb) | LeWM planning and the VLA on the same tables, alone and combined | 6 |
+| [11 A tiny VLA](notebooks/11_tiny_vla.ipynb) | a 5.4-million-parameter VLA: tokens, prefix network, action expert, ablations | 2 |
+| [12 World model vs. VLA](notebooks/12_world_model_vs_vla.ipynb) | LeWM planning and the VLA on the same tables, alone and combined | 8 |
 
 Lectures 00 to 11 end with exercises, most of which are code that checks itself, with the answers folded away underneath. Lecture 12 ends with a list of projects.
 
-The shortest path to LeWM is 00, 02, 04, 06, 07, and the shortest path to the VLA is 00, 09, 10, 11.
+The shortest path to LeWM is 00, 02, 03, 04, 05, 06, 07, and the shortest path to the VLA is 00, 09, 10, 11.
 
 ## Live demos
 

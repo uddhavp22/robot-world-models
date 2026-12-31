@@ -15,7 +15,7 @@
 <nav class="side" aria-label="Lectures">
 <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#f4f2ee"/><circle cx="11" cy="20" r="6.5" fill="#ec4647"/><circle cx="21.5" cy="11" r="4.6" fill="#292b33"/></svg>Robot world models</a>
 <button class="menu-btn" type="button" aria-expanded="false">All lectures</button>
-<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The control loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>JEPA and representation collapse</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM from scratch</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>Probing the world model</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Imitation learning</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model vs. VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html" aria-current="page">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
+<div class="links"><h2><span class="disc "></span>Control</h2><ul><li><a href="00_the_loop.html"><span class="n">00</span>The control loop</a></li><li><a href="01_feedback_control.html"><span class="n">01</span>Feedback control</a></li><li><a href="02_planning.html"><span class="n">02</span>Planning with a model</a></li></ul><h2><span class="disc red"></span>World models</h2><ul><li><a href="03_learned_dynamics.html"><span class="n">03</span>Learning the dynamics</a></li><li><a href="04_from_pixels.html"><span class="n">04</span>JEPA and representation collapse</a></li><li><a href="05_sigreg.html"><span class="n">05</span>SIGReg</a></li></ul><h2><span class="disc green"></span>LeWM</h2><ul><li><a href="06_lewm_from_scratch.html"><span class="n">06</span>LeWM</a></li><li><a href="07_planning_with_lewm.html"><span class="n">07</span>Planning in latent space</a></li><li><a href="08_what_does_it_know.html"><span class="n">08</span>Probing the world model</a></li></ul><h2><span class="disc blue"></span>VLAs</h2><ul><li><a href="09_imitation.html"><span class="n">09</span>Imitation learning</a></li><li><a href="10_flow_matching.html"><span class="n">10</span>Flow matching</a></li><li><a href="11_tiny_vla.html"><span class="n">11</span>A tiny VLA</a></li><li><a href="12_world_model_vs_vla.html"><span class="n">12</span>World model vs. VLA</a></li></ul><ul class="more"><li><a href="cheatsheet.html" aria-current="page">Cheat sheet</a></li><li><a href="real_models.html">The real models</a></li></ul><p class="by">by <a href="https://uddhavp22.github.io/">Uddhav Panchavati</a></p></div>
 </nav>
 <main class="main" id="content">
 <header><h1>Cheat sheet</h1></header>
@@ -116,33 +116,36 @@
 </tr>
 </tbody>
 </table>
-<h2 id="terms">Terms</h2><p><strong>Action chunk.</strong> Several future actions predicted in one forward pass (09).
-<strong>AdaLN-zero.</strong> Conditioning in which the action sets the scale and shift of a layer's normalization, initialized so that it has no effect (06).
-<strong>Behavior cloning.</strong> Fitting a policy to an expert's state-action pairs with squared error (09).
-<strong>CEM.</strong> The cross-entropy method: sample plans, keep the elites, refit the sampling distribution to them, repeat (02).
-<strong>Closed loop / open loop.</strong> Choosing each action from the latest observation, versus playing out a fixed plan (00, 01).
-<strong>Collapse.</strong> The encoder maps every image to the same latent, which makes the prediction perfect and useless (04).
-<strong>Compounding error.</strong> Small policy errors lead to states the policy never saw, where its errors are bigger (09).
-<strong>DAgger.</strong> Dataset aggregation: the student policy drives and the expert labels the states it reaches (09).
-<strong>Dynamics model.</strong> A function that gives the next state from the current state and action (01, 03).
-<strong>Encoder.</strong> The network that maps an image to a latent (04, 06).
-<strong>Horizon.</strong> How far ahead a planner looks (02, 07).
-<strong>JEPA.</strong> Predict the latent of the next observation instead of its pixels (04).
-<strong>Latent.</strong> The vector $z$ the encoder outputs for an image (04).
-<strong>LeWM.</strong> A JEPA world model trained from pixels with two loss terms (06).
-<strong>Model exploitation.</strong> The planner finds plans that only look good because the model is wrong about them (03, 08).
-<strong>MPC.</strong> Model predictive control: plan, execute the start of the plan, observe, plan again (02).
-<strong>Oracle.</strong> A planner given the true physics and the true positions, used as a reference (07).
-<strong>Policy.</strong> A map from observations to actions (00).
-<strong>Probe.</strong> A small readout, usually linear, trained to check whether some information is in $z$ (04, 08).
-<strong>Proprioception.</strong> The robot's sense of its own joints, which is the <code>body</code> token in the VLA (11).
-<strong>Rollout.</strong> Running a model forward on its own predictions (03).
-<strong>SIGReg.</strong> A scalar that measures how far a batch of latents is from an isotropic Gaussian (05).
-<strong>Temporal straightening.</strong> After training, the path of $z$ through a film turns less from step to step (08).
-<strong>Transition.</strong> One record of state, action and next state (03).
-<strong>Value function.</strong> The cost still to come from a state: the best achievable one in LQR (02), the expert's in 12.
-<strong>VLA.</strong> Vision-language-action model: an image and a sentence go in and actions come out (11).
-<strong>World model.</strong> A model that predicts what happens if you act (00, 03, 06).</p>
+<h2 id="terms">Terms</h2><p><strong>Action chunk.</strong> Several future actions predicted in one forward pass (09).</p>
+<p><strong>AdaLN-zero.</strong> Conditioning in which the action sets the scale and shift of a layer's normalization, initialized so that it has no effect (06).</p>
+<p><strong>Behavior cloning.</strong> Fitting a policy to an expert's state-action pairs with squared error (09).</p>
+<p><strong>CEM.</strong> The cross-entropy method: sample plans, keep the elites, refit the sampling distribution to them, repeat (02).</p>
+<p><strong>Closed loop / open loop.</strong> Computing each action from the latest observation, versus executing a sequence fixed in advance (00, 01).</p>
+<p><strong>Collapse.</strong> The latents lose their variance, to a point or to a few directions (dimensional collapse), and the prediction loss goes to zero without a predictor that beats the forecast of no change (04, 05).</p>
+<p><strong>Compounding error.</strong> Small policy errors lead to states the policy never saw, where its errors are bigger (09).</p>
+<p><strong>DAgger.</strong> Dataset aggregation: the learner's policy is executed and the expert labels the states it reaches (09).</p>
+<p><strong>Dynamics model.</strong> A function that gives the next state from the current state and action (01, 03).</p>
+<p><strong>Encoder.</strong> The network that maps an image to a latent (04, 06).</p>
+<p><strong>Forecast of no change.</strong> The persistence baseline $\hat z_{t+1} = z_t$ that a predictor has to beat (04, 06).</p>
+<p><strong>Horizon.</strong> How far ahead a planner looks (02, 07).</p>
+<p><strong>JEPA.</strong> Predict the latent of the next observation instead of its pixels (04).</p>
+<p><strong>Latent.</strong> The vector $z$ the encoder outputs for an image (04).</p>
+<p><strong>LeWM.</strong> A JEPA world model trained from pixels with two loss terms (06).</p>
+<p><strong>Model exploitation.</strong> The planner finds plans that only look good because the model is wrong about them (03, 08).</p>
+<p><strong>MPC.</strong> Model predictive control: plan, execute the start of the plan, observe, plan again (02).</p>
+<p><strong>Null expectation.</strong> The value of the SIGReg statistic for a batch drawn from the target, about 1.06 (05).</p>
+<p><strong>Oracle.</strong> A planner given the true physics and the true positions, used as a reference (07).</p>
+<p><strong>Policy.</strong> A map from observations to actions (00).</p>
+<p><strong>Probe.</strong> A small readout, usually linear, trained to check whether some information is in $z$ (04, 08).</p>
+<p><strong>Proprioception.</strong> The robot's measurement of its own configuration, which is the <code>body</code> token in the VLA (11).</p>
+<p><strong>Reranking.</strong> Sampling several chunks from the policy and executing the one whose rollout scores best (12).</p>
+<p><strong>Rollout.</strong> Running a model forward on its own predictions (03).</p>
+<p><strong>SIGReg.</strong> A scalar that measures how far a batch of latents is from an isotropic Gaussian (05).</p>
+<p><strong>Temporal straightening.</strong> After training, the path of $z$ along an episode turns less from step to step (08).</p>
+<p><strong>Transition.</strong> One record of state, action and next state (03).</p>
+<p><strong>Value function.</strong> The cost still to come from a state: the best achievable one in LQR (02), the expert's in 12.</p>
+<p><strong>VLA.</strong> Vision-language-action model: an image and a sentence go in and actions come out (11).</p>
+<p><strong>World model.</strong> A model that predicts what happens if you act (00, 03, 06).</p>
 </div>
 
 </main>

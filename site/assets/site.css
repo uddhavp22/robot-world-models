@@ -101,6 +101,7 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 5vw, 3.1rem)/1.06 var(--sans); letter-sp
 .clip { margin: 1.5rem 0 1.7rem; width: min(68rem, calc(100vw - var(--side) - 2 * clamp(1.2rem, 4vw, 4rem))); }
 /* drawn on the page's own white, so there is no frame around it */
 .clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--paper); }
+.clip figcaption { max-width: 44rem; margin: 0.5rem 0 0; font: 400 0.92rem/1.5 var(--sans); color: var(--muted); }
 
 /* code colours, taken from the blocks */
 .k, .kn, .kd, .kc, .kr, .ow, .kt { color: #1a57ad; }

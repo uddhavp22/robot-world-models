@@ -27,29 +27,61 @@ The formulas and terms from the series, each with the lecture where it is built.
 ## Terms
 
 **Action chunk.** Several future actions predicted in one forward pass (09).
+
 **AdaLN-zero.** Conditioning in which the action sets the scale and shift of a layer's normalization, initialized so that it has no effect (06).
+
 **Behavior cloning.** Fitting a policy to an expert's state-action pairs with squared error (09).
+
 **CEM.** The cross-entropy method: sample plans, keep the elites, refit the sampling distribution to them, repeat (02).
-**Closed loop / open loop.** Choosing each action from the latest observation, versus playing out a fixed plan (00, 01).
-**Collapse.** The encoder maps every image to the same latent, which makes the prediction perfect and useless (04).
+
+**Closed loop / open loop.** Computing each action from the latest observation, versus executing a sequence fixed in advance (00, 01).
+
+**Collapse.** The latents lose their variance, to a point or to a few directions (dimensional collapse), and the prediction loss goes to zero without a predictor that beats the forecast of no change (04, 05).
+
 **Compounding error.** Small policy errors lead to states the policy never saw, where its errors are bigger (09).
-**DAgger.** Dataset aggregation: the student policy drives and the expert labels the states it reaches (09).
+
+**DAgger.** Dataset aggregation: the learner's policy is executed and the expert labels the states it reaches (09).
+
 **Dynamics model.** A function that gives the next state from the current state and action (01, 03).
+
 **Encoder.** The network that maps an image to a latent (04, 06).
+
+**Forecast of no change.** The persistence baseline $\hat z_{t+1} = z_t$ that a predictor has to beat (04, 06).
+
 **Horizon.** How far ahead a planner looks (02, 07).
+
 **JEPA.** Predict the latent of the next observation instead of its pixels (04).
+
 **Latent.** The vector $z$ the encoder outputs for an image (04).
+
 **LeWM.** A JEPA world model trained from pixels with two loss terms (06).
+
 **Model exploitation.** The planner finds plans that only look good because the model is wrong about them (03, 08).
+
 **MPC.** Model predictive control: plan, execute the start of the plan, observe, plan again (02).
+
+**Null expectation.** The value of the SIGReg statistic for a batch drawn from the target, about 1.06 (05).
+
 **Oracle.** A planner given the true physics and the true positions, used as a reference (07).
+
 **Policy.** A map from observations to actions (00).
+
 **Probe.** A small readout, usually linear, trained to check whether some information is in $z$ (04, 08).
-**Proprioception.** The robot's sense of its own joints, which is the `body` token in the VLA (11).
+
+**Proprioception.** The robot's measurement of its own configuration, which is the `body` token in the VLA (11).
+
+**Reranking.** Sampling several chunks from the policy and executing the one whose rollout scores best (12).
+
 **Rollout.** Running a model forward on its own predictions (03).
+
 **SIGReg.** A scalar that measures how far a batch of latents is from an isotropic Gaussian (05).
-**Temporal straightening.** After training, the path of $z$ through a film turns less from step to step (08).
+
+**Temporal straightening.** After training, the path of $z$ along an episode turns less from step to step (08).
+
 **Transition.** One record of state, action and next state (03).
+
 **Value function.** The cost still to come from a state: the best achievable one in LQR (02), the expert's in 12.
+
 **VLA.** Vision-language-action model: an image and a sentence go in and actions come out (11).
+
 **World model.** A model that predicts what happens if you act (00, 03, 06).

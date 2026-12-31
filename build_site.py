@@ -32,14 +32,14 @@ PARTS = [
         ("04_from_pixels", "pixel loss, prediction in latent space, collapse", 2),
         ("05_sigreg", "the Epps-Pulley statistic and random projections", 1)]),
     ("LeWM", "green", [
-        ("06_lewm_from_scratch", "encoder, predictor, loss and training of a small LeWM", 1),
+        ("06_lewm_from_scratch", "frame skip, projector, action conditioning, step-wise SIGReg, and a small LeWM trained", 1),
         ("07_planning_with_lewm", "reaching a goal image with CEM on LeWM's rollouts", 4),
         ("08_what_does_it_know", "linear probes, surprise, temporal straightening, reliability of the cost", 2)]),
     ("VLAs", "blue", [
         ("09_imitation", "behavior cloning, compounding error, DAgger, action chunks", 3),
         ("10_flow_matching", "multimodal actions, flow matching, action tokens", 1),
-        ("11_tiny_vla", "a 5.4-million-parameter VLA: tokens, prefix network, action expert, ablations", 1),
-        ("12_world_model_vs_vla", "LeWM planning and the VLA on the same tables, alone and combined", 6)]),
+        ("11_tiny_vla", "a 5.4-million-parameter VLA: tokens, prefix network, action expert, ablations", 2),
+        ("12_world_model_vs_vla", "LeWM planning and the VLA on the same tables, alone and combined", 8)]),
 ]
 DOCS = [("cheatsheet", "Cheat sheet"), ("real_models", "The real models")]
 
@@ -64,6 +64,8 @@ def markdown(text, sections=None):
     h = re.sub(r'(?:<p>)?<video src="\.\./video/([\w-]+)\.mp4"[^>]*></video>(?:</p>)?',
                r'<figure class="clip"><video src="video/\1.mp4" poster="video/\1.jpg" width="1920" height="1080" '
                r'controls loop muted playsinline preload="none"></video></figure>', h)
+    # a paragraph in italics right under the clip is its caption
+    h = re.sub(r'(<figure class="clip">.*?</video>)</figure>\s*<p><em>((?:(?!</p>).)*)</em></p>', r'\1<figcaption>\2</figcaption></figure>', h, flags=re.S)
 
     def heading(m):
         level, inner = m.group(1), m.group(2)
@@ -216,7 +218,7 @@ def front():
                        for stem, blurb, m in lectures)
         parts.append(f'<div class="part"><h3><span class="disc {disc}"></span>{part}</h3><ol>{rows}</ol></div>')
     line = lambda stems: ", ".join(f'<a href="{s}.html">{s[:2]}</a>' for s in stems)
-    lewm = line(["00_the_loop", "02_planning", "04_from_pixels", "06_lewm_from_scratch", "07_planning_with_lewm"])
+    lewm = line(["00_the_loop", "02_planning", "03_learned_dynamics", "04_from_pixels", "05_sigreg", "06_lewm_from_scratch", "07_planning_with_lewm"])
     vla = line(["00_the_loop", "09_imitation", "10_flow_matching", "11_tiny_vla"])
     get = (f'<p>Everything can be read without running it, but the notebooks are meant to be run. '
            f'<a href="{REPO_URL}">Get the course folder</a> and run this inside it:</p>' if REPO_URL else
