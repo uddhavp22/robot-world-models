@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>04 JEPA and representation collapse | Robot world models</title>
-<meta name="description" content="The dynamics model we fitted for the pendulum was given the state, which is the angle and the speed, and learned to predict the next state from it. On the tabletop we don&#x27;t observe the state. The robo">
+<meta name="description" content="For the dynamics model we fitted for the pendulum, deciding what to predict was fairly straightforward. We knew the state of the system, which is the angle and the speed, and could directly model its ">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' fill='%23f4f2ee'/%3E%3Ccircle cx='11' cy='20' r='6.5' fill='%23ec4647'/%3E%3Ccircle cx='21.5' cy='11' r='4.6' fill='%23292b33'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -19,8 +19,8 @@
 </nav>
 <main class="main" id="content">
 <header><p class="where"><span class="disc red"></span>World models, lecture 04</p><h1>JEPA and representation collapse</h1><p class="meta">Runs in about 2 minutes. To do the exercises, <a href="notebooks/04_from_pixels.ipynb" download>download this notebook</a> or <a href="https://github.com/uddhavp22/robot-world-models">get the whole course</a>.</p></header>
-<div class="md"><p>The <a href="03_learned_dynamics.html">dynamics model we fitted for the pendulum</a> was given the state, which is the angle and the speed, and learned to predict the next state from it. On the tabletop we don't observe the state. The robot gets a 64 x 64 image, and a world model has to take an image and an action and predict what comes next.</p>
-<p>The tabletop does have a state, which is the positions of the gripper and the block. Every image here is rendered from those four numbers, so in that sense there is very little to predict. The difficulty is getting a network to predict it when the only supervision is the next image from the camera. So we have to decide what the model should be trained to predict.</p>
+<div class="md"><p>For the <a href="03_learned_dynamics.html">dynamics model we fitted for the pendulum</a>, deciding what to predict was fairly straightforward. We knew the state of the system, which is the angle and the speed, and could directly model its evolution. On the tabletop the robot only gets a 64 x 64 image, and a world model has to take an image and an action and predict what comes next.</p>
+<p>The tabletop does have a state, which is the positions of the gripper and the block. Every image here is rendered from those four numbers, so in that sense there is very little to predict. The difficulty is getting a network to predict it when the only supervision is the next image from the camera. So what exactly should the model predict when all we're given is an image?</p>
 <p>Whatever we choose, the planner needs two things from it. The model's output has to work as its next input, so that we can roll out a sequence of actions, and we have to be able to evaluate a cost on the result. The pendulum's model gave us both, because its output was the state.</p>
 <p>The most direct target is the next image itself.</p>
 </div>
