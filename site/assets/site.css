@@ -126,6 +126,9 @@ h1 { margin: 0; font: 560 clamp(2.1rem, 5vw, 3rem)/1.1 var(--display); font-vari
 .clip { margin: 1.5rem 0 1.7rem; width: min(68rem, calc(100vw - var(--side) - 2 * clamp(1.2rem, 4vw, 4rem))); }
 /* drawn on white; multiply puts it on the page's paper, so there is no frame around it */
 .clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; mix-blend-mode: multiply; }
+/* a narrated clip from the SIGReg video keeps its own dark ground */
+.clip.talk { width: auto; max-width: 44rem; }
+.clip.talk video { mix-blend-mode: normal; border-radius: 6px; background: #0c0e12; }
 .clip figcaption { max-width: 44rem; margin: 0.5rem 0 0; font: italic 400 0.92rem/1.5 var(--sans); color: var(--muted); }
 .md .figcap { max-width: 44rem; margin: -0.6rem 0 1.3rem; font: italic 400 0.92rem/1.5 var(--sans); color: var(--muted); }
 

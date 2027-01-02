@@ -42,7 +42,7 @@
   }
 
   // An animation plays while most of it is on screen and pauses when it leaves.
-  var clips = document.querySelectorAll(".clip video");
+  var clips = document.querySelectorAll(".clip:not(.talk) video");
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (clips.length && !still && "IntersectionObserver" in window) {
     var watch = new IntersectionObserver(function (entries) {

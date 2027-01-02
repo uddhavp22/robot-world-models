@@ -61,11 +61,15 @@ def markdown(text, sections=None):
     h = re.sub(r'href="(?:\.\./notebooks/)?(\d\d_\w+)\.ipynb"', r'href="\1.html"', h)
     h = re.sub(r'href="(?:\.\./docs/|docs/)?(\w+)\.md"', r'href="\1.html"', h)
     # an animation: <video src="../video/02-mpc.mp4" ...> in the notebook -> a figure that plays the copy in site/video/
+    # a tag without "muted" is a narrated clip: it keeps its sound and only plays when asked
+    h = re.sub(r'(?:<p>)?<video src="\.\./video/([\w-]+)\.mp4"(?![^>]*muted)[^>]*></video>(?:</p>)?',
+               r'<figure class="clip talk"><video src="video/\1.mp4" poster="video/\1.jpg" width="1280" height="720" '
+               r'controls playsinline preload="none"></video></figure>', h)
     h = re.sub(r'(?:<p>)?<video src="\.\./video/([\w-]+)\.mp4"[^>]*></video>(?:</p>)?',
                r'<figure class="clip"><video src="video/\1.mp4" poster="video/\1.jpg" width="1920" height="1080" '
                r'controls loop muted playsinline preload="none"></video></figure>', h)
     # a paragraph in italics right under the clip is its caption
-    h = re.sub(r'(<figure class="clip">.*?</video>)</figure>\s*<p><em>((?:(?!</p>).)*)</em></p>', r'\1<figcaption>\2</figcaption></figure>', h, flags=re.S)
+    h = re.sub(r'(<figure class="clip(?: talk)?">.*?</video>)</figure>\s*<p><em>((?:(?!</p>).)*)</em></p>', r'\1<figcaption>\2</figcaption></figure>', h, flags=re.S)
 
     def heading(m):
         level, inner = m.group(1), m.group(2)
